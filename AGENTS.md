@@ -17,7 +17,7 @@ Before writing **any** code for a module, run `python check.py start <module>`.
 ## 3. Edit only your own files
 | Role | May edit |
 |---|---|
-| C1 | `core/`, `agent/`, `baseline/`, `score/`, `desk/`, `data/cases/`, `docs/` |
+| C1 | `core/`, `agent/`, `baseline/`, `score/`, `desk/`, `data/cases/`, `dashboard/`, `docs/` |
 | C2 | `routine/`, `heldback/`, `docs/demo_script.md`, `prompts/C2.md` |
 | C3 | `screen/`, `prompts/C3.md` |
 

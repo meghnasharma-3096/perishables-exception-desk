@@ -15,6 +15,11 @@ exceptions and decides **act, ask or flag**. All data is synthetic.
 
 Full plan: `docs/MAAO_Team_Brief.docx`.
 
+## Live status page
+Shows module progress, sample decisions and the policy, plus the approval screen once M10 is merged.
+The hosted copy updates when a pull request is merged into `main`. It is private; ask Meghna for an invite.
+To run it on your laptop: `pip install streamlit`, then `streamlit run dashboard/app.py`.
+
 ## The one rule about main
 `main` changes **only through pull requests**, and **only Meghna approves and merges them**.
 Never push to `main`. Never merge a pull request yourself.
