@@ -16,5 +16,9 @@ For each case H01-H08, follow the "Answer worksheet" at the end of `policy/POLIC
 2. Is the number in the message clear?
 If not, tell C2. Finish before 6 pm.
 
-## 3. Assemble the deck
+## 3. Report support (after the deck is drafted)
+Fill `docs/REPORT_BRIEF.md` sections on governance: a table that maps each policy clause (P2, P10, P12...) to the guardrail
+that enforces it, and a risk register (risk, example, control, who decides). Ask Meghna for the clause list.
+
+## 4. Assemble the deck
 Add Meghna's design, results and governance slides, check that it fits 12 minutes, and rehearse twice.
