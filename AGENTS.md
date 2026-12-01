@@ -18,8 +18,8 @@ Before writing **any** code for a module, run `python check.py start <module>`.
 | Role | May edit |
 |---|---|
 | C1 | `core/`, `agent/`, `baseline/`, `score/`, `desk/`, `data/cases/`, `dashboard/`, `docs/` |
-| C2 | `routine/`, `heldback/`, `docs/demo_script.md`, `prompts/C2.md` |
-| C3 | `screen/`, `prompts/C3.md` |
+| C2 | `routine/`, `heldback/`, `extras/c2/`, `docs/demo_script.md`, `docs/failure_analysis.md`, `prompts/C2.md` |
+| C3 | `screen/` (including `screen/pages/`), `prompts/C3.md` |
 
 Protected (only C1, with Meghna's approval): `check.py`, `tests/`, `contracts/`, `policy/`,
 `data/reference.json`, `data/samples/`, `CONTRACTS.md`, `AGENTS.md`.
