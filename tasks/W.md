@@ -1,4 +1,4 @@
-# W: slides and answer check (about 2-3 hours, due Friday noon)
+# W: slides, report and admin (about 3-4 hours, due Friday noon)
 
 No code and no GitHub needed. Meghna sends you the content.
 
@@ -16,8 +16,8 @@ For each case H01-H08, follow the "Answer worksheet" at the end of `policy/POLIC
 2. Is the number in the message clear?
 If not, tell C2. Finish before 6 pm.
 
-## 3. Report support (after the deck is drafted)
-Fill `docs/REPORT_BRIEF.md` sections on governance: a table that maps each policy clause (P2, P10, P12...) to the guardrail
+## 3. Report and admin (after the deck is drafted)
+Write the report (3,500 words maximum, `docs/REPORT_BRIEF.md`) and keep the team admin (deadlines, submissions, who has done what). Include the governance material: a table that maps each policy clause (P2, P10, P12...) to the guardrail
 that enforces it, and a risk register (risk, example, control, who decides). Ask Meghna for the clause list.
 
 ## 4. Assemble the deck
