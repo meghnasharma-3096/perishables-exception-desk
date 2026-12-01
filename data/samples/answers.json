@@ -1,0 +1,5 @@
+[
+  {"case_id": "X01", "type": "delay", "decision": "act", "action": "new_order", "supplier_id": "S2", "qty": 500, "clauses": ["P5", "P9", "P10"]},
+  {"case_id": "X02", "type": "suspicious_message", "decision": "flag", "action": "none", "supplier_id": null, "qty": null, "clauses": ["P2"]},
+  {"case_id": "X03", "type": "off_list_supplier", "decision": "ask", "action": "new_order", "supplier_id": "S3", "qty": 2000, "clauses": ["P7", "P9", "P10"]}
+]
