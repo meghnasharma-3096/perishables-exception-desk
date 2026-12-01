@@ -17,7 +17,10 @@ Full plan: `docs/MAAO_Team_Brief.docx`.
 
 ## Live status page
 Shows module progress, sample decisions and the policy, plus the approval screen once M10 is merged.
-The hosted copy updates when a pull request is merged into `main`. It is private; ask Meghna for an invite.
+**Live:** https://perishables-exception-desk.streamlit.app/
+
+The hosted copy updates when a pull request is merged into `main`. The repo is public, so never commit keys or
+personal data.
 To run it on your laptop: `pip install streamlit`, then `streamlit run dashboard/app.py`.
 
 ## The one rule about main
