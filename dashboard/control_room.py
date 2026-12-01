@@ -16,6 +16,7 @@ from baseline import rules
 from contracts.validate import load_json, load_jsonl, load_reference
 from score import scorer
 
+LIVE_LOG = ROOT / "data" / "logs" / "live_run.jsonl"
 RECORDING = ROOT / "data" / "recordings" / "practice_run.jsonl"
 COLORS = {"act": "#2ee59d", "ask": "#ffb020", "flag": "#ff4d6d"}
 LABELS = {"act": "ACT · handled", "ask": "ASK · needs a person", "flag": "FLAG · investigate"}
@@ -90,6 +91,17 @@ def lanes(done):
     return cols
 
 
+def live_available():
+    """Live mode only on a laptop that has a key in .env. The hosted page never has one."""
+    try:
+        from agent.client import load_env
+        load_env()
+        import anthropic  # noqa: F401
+    except Exception:
+        return False
+    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+
+
 def control_room():
     st.markdown(CSS, unsafe_allow_html=True)
     st.markdown('<h1 class="glow">⚡ Exception Desk · Control Room</h1>', unsafe_allow_html=True)
@@ -99,9 +111,19 @@ def control_room():
     key = lambda d: (d["decision"], d["action"], d["supplier_id"], d["qty"])
     answer_by_id = {a["case_id"]: a for a in answers}
 
+    live_ok = live_available()
     left, mid = st.columns([1, 3])
     speed = left.select_slider("Speed", ["Slow", "Normal", "Fast"], value="Normal")
-    go = mid.button("▶ Replay the run", type="primary")
+    live = False
+    model = "claude-haiku-5-5"
+    if live_ok:
+        mode = mid.radio("Mode", ["Replay saved run", "LIVE: run the agent now"], horizontal=True)
+        live = mode.startswith("LIVE")
+        if live:
+            model = mid.selectbox("Model", ["claude-haiku-5-5", "claude-sonnet-5-5"])
+    go = mid.button("🔴 Run the agent live" if live else "▶ Replay the run", type="primary")
+    if not live_ok:
+        st.caption("Live mode appears only on a laptop with an API key. This page replays a real saved run.")
     kpis, row, lane_row, board = st.empty(), st.empty(), st.empty(), st.empty()
 
     def paint(done, shown_event=None, shown_decision=None, thinking=False):
@@ -130,14 +152,24 @@ def control_room():
     if go:
         pause = {"Slow": (2.2, 3.5), "Normal": (1.2, 2.2), "Fast": (0.4, 0.8)}[speed]
         done = []
+        if live:
+            from agent import log, run
+            from agent.client import AnthropicClient
+            client, reference = AnthropicClient(), load_reference()
+            LIVE_LOG.parent.mkdir(parents=True, exist_ok=True)
+            LIVE_LOG.write_text("", encoding="utf-8")
         for event in events:
             paint(done, event, None, thinking=True)
-            time.sleep(pause[0])
-            decision = by_decision.get(event["case_id"])
-            if decision is None:
-                continue
+            if live:
+                decision = run.decide(event, reference, client, model)
+                log.append_decision(LIVE_LOG, decision)
+            else:
+                time.sleep(pause[0])
+                decision = by_decision.get(event["case_id"])
+                if decision is None:
+                    continue
             paint(done, event, decision)
-            time.sleep(pause[1])
+            time.sleep(0.8 if live else pause[1])
             done.append(decision)
         paint(done, None, None)
         st.balloons()
