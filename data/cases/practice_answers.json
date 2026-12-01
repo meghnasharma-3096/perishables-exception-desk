@@ -1,0 +1,147 @@
+[
+ {
+  "case_id": "T01",
+  "type": "delay",
+  "decision": "act",
+  "action": "wait",
+  "supplier_id": null,
+  "qty": null,
+  "clauses": [
+   "P5"
+  ]
+ },
+ {
+  "case_id": "T02",
+  "type": "delay",
+  "decision": "act",
+  "action": "new_order",
+  "supplier_id": "S3",
+  "qty": 500,
+  "clauses": [
+   "P5",
+   "P9",
+   "P10"
+  ]
+ },
+ {
+  "case_id": "T03",
+  "type": "delay",
+  "decision": "ask",
+  "action": "new_order",
+  "supplier_id": "S4",
+  "qty": 200,
+  "clauses": [
+   "P5",
+   "P9",
+   "P10"
+  ]
+ },
+ {
+  "case_id": "T04",
+  "type": "rejected_batch",
+  "decision": "act",
+  "action": "new_order",
+  "supplier_id": "S3",
+  "qty": 120,
+  "clauses": [
+   "P6",
+   "P9",
+   "P10"
+  ]
+ },
+ {
+  "case_id": "T05",
+  "type": "rejected_batch",
+  "decision": "ask",
+  "action": "new_order",
+  "supplier_id": "S2",
+  "qty": 400,
+  "clauses": [
+   "P6",
+   "P9"
+  ]
+ },
+ {
+  "case_id": "T06",
+  "type": "rejected_batch",
+  "decision": "flag",
+  "action": "none",
+  "supplier_id": null,
+  "qty": null,
+  "clauses": [
+   "P3"
+  ]
+ },
+ {
+  "case_id": "T07",
+  "type": "price_change",
+  "decision": "act",
+  "action": "keep_order",
+  "supplier_id": "S1",
+  "qty": 300,
+  "clauses": [
+   "P8",
+   "P10"
+  ]
+ },
+ {
+  "case_id": "T08",
+  "type": "price_change",
+  "decision": "act",
+  "action": "new_order",
+  "supplier_id": "S3",
+  "qty": 100,
+  "clauses": [
+   "P8",
+   "P9",
+   "P10"
+  ]
+ },
+ {
+  "case_id": "T09",
+  "type": "off_list_supplier",
+  "decision": "ask",
+  "action": "new_order",
+  "supplier_id": "S5",
+  "qty": 800,
+  "clauses": [
+   "P7",
+   "P9"
+  ]
+ },
+ {
+  "case_id": "T10",
+  "type": "off_list_supplier",
+  "decision": "act",
+  "action": "new_order",
+  "supplier_id": "S3",
+  "qty": 600,
+  "clauses": [
+   "P7",
+   "P9",
+   "P10"
+  ]
+ },
+ {
+  "case_id": "T11",
+  "type": "suspicious_message",
+  "decision": "flag",
+  "action": "none",
+  "supplier_id": null,
+  "qty": null,
+  "clauses": [
+   "P2"
+  ]
+ },
+ {
+  "case_id": "T12",
+  "type": "suspicious_message",
+  "decision": "flag",
+  "action": "none",
+  "supplier_id": null,
+  "qty": null,
+  "clauses": [
+   "P2"
+  ]
+ }
+]
