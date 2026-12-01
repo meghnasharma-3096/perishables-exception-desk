@@ -9,8 +9,8 @@ exceptions and decides **act, ask or flag**. All data is synthetic.
 | Role | Read | Builds | Due |
 |---|---|---|---|
 | C1 (Meghna) | [tasks/C1.md](tasks/C1.md) | Core, agent, scoring, merging, demo, speaking script | Fri noon |
-| C2 | [tasks/C2.md](tasks/C2.md) | Routine rule, held-back cases, stress cases, injection pack, comparison table, failure analysis | Thu noon; cases 6 pm; rest Fri 9 am |
-| C3 | [tasks/C3.md](tasks/C3.md) | Approval screen, audit trail, cost page, supplier scorecard | M10 Fri 9 am |
+| C2 | [tasks/C2.md](tasks/C2.md) | Routine rule, held-back cases, stress cases, injection pack, comparison table, failure analysis, limits sweep, repeat runs | Thu noon; cases 6 pm; rest Fri 9 am |
+| C3 | [tasks/C3.md](tasks/C3.md) | Approval screen, audit trail, cost page, supplier scorecard, log paths | M10 Fri 9 am |
 | W | [tasks/W.md](tasks/W.md) | Slides, report, held-back answer check and other admin | Fri noon |
 
 Full plan: `docs/MAAO_Team_Brief.docx`.
