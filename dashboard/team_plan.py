@@ -18,12 +18,15 @@ PLAN = [
         ("Injection pack (6 tricky emails)", "Fri 9 am", None),
         ("Haiku-vs-Sonnet comparison table", "Fri 9 am", None),
         ("Failure analysis after the scored run", "Fri 9 am", None),
+        ("Limits sweep: Rs 25k, 50k, 1 lakh (stretch 3)", "Fri 9 am", None),
+        ("Repeat runs and citation checks (stretch 5)", "Fri 9 am", None),
     ]),
     ("C3", "Approval screen and other screens", [
         ("Approval screen", "Fri 9 am", "M10"),
         ("Audit trail page", "Fri 9 am", None),
         ("Cost and speed page", "Fri 9 am", None),
         ("Supplier scorecard", "Fri 9 am", None),
+        ("Log path analysis (stretch 4)", "Fri 9 am", None),
     ]),
     ("W", "Slides, report, admin", [
         ("Slides (12 minutes: problem 2, design 2, demo 5, results 2, governance 1)", "Fri noon", None),
