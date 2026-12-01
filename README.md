@@ -15,6 +15,10 @@ exceptions and decides **act, ask or flag**. All data is synthetic.
 
 Full plan: `docs/MAAO_Team_Brief.docx`.
 
+## The one rule about main
+`main` changes **only through pull requests**, and **only Meghna approves and merges them**.
+Never push to `main`. Never merge a pull request yourself.
+
 ## Setup for coders (Windows, once)
 1. Accept the GitHub invite.
 2. Open PowerShell and check: `git --version` and `python --version` (3.10 or newer). If `python` fails, try `py`.
@@ -22,6 +26,7 @@ Full plan: `docs/MAAO_Team_Brief.docx`.
 ```
 git clone https://github.com/meghnasharma-3096/perishables-exception-desk.git
 cd perishables-exception-desk
+git config core.hooksPath .githooks
 git checkout -b c2        (C3 uses: git checkout -b c3)
 python check.py start M6  (C3 uses: python check.py start M10)
 ```
@@ -39,4 +44,5 @@ git add routine                    (your own files or folder only)
 git commit -m "M6 routine rule"
 git push -u origin c2              (your branch)
 ```
-Tell Meghna. She checks and merges.
+Then open the repo on GitHub, click **Compare & pull request** (base `main`, compare your branch) and create it.
+Tell Meghna. She checks, approves and merges. Do not click Merge.

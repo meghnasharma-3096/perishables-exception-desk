@@ -32,7 +32,7 @@ MODULES = {
     "M11": ("C1", "Screen merged", ["M3", "M10"], [], "tests.test_m11"),
 }
 PROTECTED = ["check.py", "tests", "contracts", "policy", "data/reference.json", "data/samples",
-             "CONTRACTS.md", "AGENTS.md"]
+             "CONTRACTS.md", "AGENTS.md", ".githooks", ".github", ".gitattributes"]
 
 
 def git(*args):
