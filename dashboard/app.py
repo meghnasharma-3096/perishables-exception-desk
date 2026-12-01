@@ -74,7 +74,8 @@ def status_page():
 
 
 st.set_page_config(page_title="Exception Desk")
-pages = [st.Page(status_page, title="Status", default=True)]
+pages = [st.Page(status_page, title="Status", default=True),
+         st.Page(str(Path(__file__).parent / "control_room.py"), title="Control Room", url_path="control-room")]
 if SCREEN.is_file():
     pages.append(st.Page(SCREEN, title="Approval screen", url_path="approvals"))
 current = st.navigation(pages)
