@@ -1,9 +1,9 @@
 # Exception Desk Policy
 
-Status: DRAFT
+Status: APPROVED by Meghna on 1 December 2026
 
 All limits, suppliers, prices and domains are **assumptions for a simulated business**. The data is synthetic.
-Only Meghna (C1) changes this file. Clause IDs are fixed once approved.
+Only Meghna (C1) changes this file. Clause IDs are fixed.
 
 ## Decisions
 | Decision | Meaning | Human role |
