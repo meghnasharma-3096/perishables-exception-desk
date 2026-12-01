@@ -1,1 +1,42 @@
-# perishables-exception-desk
+# Perishables Exception Desk
+
+MAAO term project. A simulated perishables distributor: code handles routine orders, an agent handles
+exceptions and decides **act, ask or flag**. All data is synthetic.
+
+**Presentation Fri 4 Dec 2026, 4 pm. Code and slides done by 12 noon.**
+
+## Find your task
+| Role | Read | Builds | Due |
+|---|---|---|---|
+| C1 (Meghna) | [tasks/C1.md](tasks/C1.md) | Core, agent, scoring, merging | Fri noon |
+| C2 | [tasks/C2.md](tasks/C2.md) | Routine rule, held-back cases, demo script | Thu noon; cases 6 pm |
+| C3 | [tasks/C3.md](tasks/C3.md) | Approval screen | Fri 9 am |
+| W | [tasks/W.md](tasks/W.md) | Slides and held-back answer check | Fri noon |
+
+Full plan: `docs/MAAO_Team_Brief.docx`.
+
+## Setup for coders (Windows, once)
+1. Accept the GitHub invite.
+2. Open PowerShell and check: `git --version` and `python --version` (3.10 or newer). If `python` fails, try `py`.
+3. Run:
+```
+git clone https://github.com/meghnasharma-3096/perishables-exception-desk.git
+cd perishables-exception-desk
+git checkout -b c2        (C3 uses: git checkout -b c3)
+python check.py start M6  (C3 uses: python check.py start M10)
+```
+If it says **READY**, follow your task file. If it says **BLOCKED**, do not code. Send Meghna the output.
+
+## Before each work session
+```
+git pull origin main
+```
+
+## When your module is done
+```
+python check.py done M6            (your module number)
+git add routine                    (your own files or folder only)
+git commit -m "M6 routine rule"
+git push -u origin c2              (your branch)
+```
+Tell Meghna. She checks and merges.

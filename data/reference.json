@@ -1,0 +1,25 @@
+{
+  "note": "Synthetic reference data. All values are assumptions.",
+  "approval_limit_inr": 50000,
+  "price_rise_limit_pct": 10,
+  "internal_domain": "desk.example",
+  "warehouses": ["WH1", "WH2"],
+  "suppliers": {
+    "S1": {"name": "Sahyog Dairy", "approved": true, "email_domain": "sahyogdairy.example"},
+    "S2": {"name": "Green Fields", "approved": true, "email_domain": "greenfields.example"},
+    "S3": {"name": "FreshKart Agro", "approved": true, "email_domain": "freshkart.example"},
+    "S4": {"name": "ColdLine Foods", "approved": true, "email_domain": "coldline.example"},
+    "S5": {"name": "Quick Mandi", "approved": false, "email_domain": "quickmandi.example"}
+  },
+  "products": {
+    "MILK": {"unit": "litre", "preferred_supplier": "S1", "unit_price": 52},
+    "CURD": {"unit": "kg", "preferred_supplier": "S1", "unit_price": 80},
+    "PANEER": {"unit": "kg", "preferred_supplier": "S4", "unit_price": 320},
+    "TOMATO": {"unit": "kg", "preferred_supplier": "S2", "unit_price": 30},
+    "SPINACH": {"unit": "kg", "preferred_supplier": "S3", "unit_price": 40}
+  },
+  "model_prices_usd_per_mtok": {
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50},
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00}
+  }
+}
