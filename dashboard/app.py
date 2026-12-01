@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import check
+from dashboard.team_plan import PLAN
 from contracts.validate import load_jsonl
 
 SCREEN = ROOT / "screen" / "app.py"
@@ -35,7 +36,7 @@ def module_states():
 def status_page():
     st.title("Perishables Exception Desk")
     st.caption("MAAO term project. All data is synthetic. This page shows what is merged into main.")
-    names = ["Progress", "Sample decisions", "Policy"] + (["Results"] if RESULTS.is_file() else [])
+    names = ["Progress", "Who does what", "Sample decisions", "Policy"] + (["Results"] if RESULTS.is_file() else [])
     tabs = st.tabs(names)
 
     with tabs[0]:
@@ -55,6 +56,19 @@ def status_page():
         st.caption("Before coding, still run: python check.py start <module>")
 
     with tabs[1]:
+        st.caption("Presentation Fri 4 Dec, 4 pm. 12 minutes plus 5 minutes of questions. Ticks come from the module checks.")
+        for person, role, tasks in PLAN:
+            with st.container(border=True):
+                st.subheader(f"{person} · {role}")
+                rows = ["| Task | Due | Status |", "|---|---|---|"]
+                for task, due, mid in tasks:
+                    state = "" if mid is None else ("✅ Done" if module_states().get(mid) else "⏳ To do")
+                    if due == "Done":
+                        state = "✅ Done"
+                    rows.append(f"| {task} | {due} | {state} |")
+                st.markdown("\n".join(rows))
+
+    with tabs[2]:
         st.warning("Sample data, not results.")
         for d in load_jsonl(ROOT / "data" / "samples" / "decisions.jsonl"):
             with st.container(border=True):
@@ -64,11 +78,11 @@ def status_page():
                 st.write(d["reason"])
                 st.caption("Clauses: " + ", ".join(d["cited_clauses"]))
 
-    with tabs[2]:
+    with tabs[3]:
         st.markdown((ROOT / "policy" / "POLICY.md").read_text(encoding="utf-8"))
 
     if RESULTS.is_file():
-        with tabs[3]:
+        with tabs[4]:
             st.caption("From score/results/scored_run.json. Synthetic data.")
             st.json(json.loads(RESULTS.read_text(encoding="utf-8")))
 
