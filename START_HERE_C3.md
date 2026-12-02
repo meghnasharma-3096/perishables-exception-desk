@@ -1,4 +1,4 @@
-# C3: START HERE (about 20 minutes of your time; the AI does the rest)
+# Chaitanya (C3): START HERE (about 20 minutes of your time; the AI does the rest)
 
 Read nothing else. Do these 7 things in order. Do not skip any.
 

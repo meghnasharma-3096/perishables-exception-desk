@@ -9,5 +9,5 @@
   "agreement_rate": 0.967,
   "unknown_clauses_cited": 0,
   "cost_usd": 0.033,
-  "unstable": "Only case T03 varied: 3 of 5 runs gave the same answer, and that answer matches the key."
+  "unstable": "Only one message varied: the late paneer delivery. 3 of the 5 times the AI gave the same answer, and that answer matches the answer key."
 }

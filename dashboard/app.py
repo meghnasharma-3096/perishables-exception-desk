@@ -14,7 +14,8 @@ if str(ROOT) not in sys.path:
 
 import check
 from dashboard import ui
-from dashboard.team_plan import PLAN
+from dashboard import plain
+from dashboard.team_plan import DUE, EXTRAS, MODULE_PLAIN, PEOPLE
 from contracts.validate import load_jsonl
 
 SCREEN = ROOT / "screen" / "app.py"
@@ -34,68 +35,128 @@ def module_states():
     return done
 
 
-def status_page():
-    ui.title("Overview", "Perishables Exception Desk. A routine rule handles normal orders; an AI agent handles the exceptions.")
-    names = ["Progress", "Team", "Policy", "Sample decisions"] + (["Results"] if RESULTS.is_file() else [])
-    tabs = st.tabs(names)
+PAGES = {}
 
-    with tabs[0]:
-        done = module_states()
-        total = len(done)
-        st.markdown(ui.grid([ui.kpi("Modules done", f"{sum(done.values())} of {total}"),
-                             ui.kpi("Still to do", total - sum(done.values()), "ask" if sum(done.values()) < total else "act")], 4),
-                    unsafe_allow_html=True)
-        rows = []
-        for mid, (owner, name, needs, _, _) in check.MODULES.items():
-            waiting = [need for need in needs if not done[need]]
-            state = (ui.pill("Done", "act") if done[mid] else ui.pill("Waiting for " + ", ".join(waiting), "mute") if waiting
-                     else ui.pill("Can start", "ask"))
-            rows.append([mid, name, owner, ("html", state)])
-        st.markdown(ui.table(["", "Module", "Owner", "Status"], rows), unsafe_allow_html=True)
 
-    with tabs[1]:
-        st.caption("Presentation Fri 4 Dec, 4 pm. 12 minutes plus 5 for questions.")
-        cards = []
-        for person, role, tasks in PLAN:
-            items = ""
-            for task, due, mid in tasks:
-                ok = due == "Done" or (mid is not None and module_states().get(mid))
-                items += (f'<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:.88rem">'
-                          f'<span>{ui.esc(task)}</span><span>{ui.pill("Done", "act") if ok else ui.pill(due, "mute")}</span></div>')
-            cards.append(f'<div class="ui-card"><div style="font-weight:650">{ui.esc(person)}</div>'
-                         f'<div style="color:var(--muted);font-size:.85rem;margin-bottom:8px">{ui.esc(role)}</div>{items}</div>')
-        st.markdown(ui.grid(cards, 2), unsafe_allow_html=True)
+def exists(files):
+    return all((ROOT / f).is_file() for f in files)
 
-    with tabs[2]:
+
+def start_here():
+    ui.intro("A company that sells milk, paneer and vegetables depends on suppliers. Every day suppliers send messages: "
+             "a truck is late, a batch is rejected, a price goes up, an order is cancelled, or someone sends a scam email. "
+             "Normally a person deals with each one by phone and email, slowly and sometimes wrongly. This project tests an AI assistant that reads each message and decides what to do. "
+             "Everything here is a simulation with invented data.")
+    st.markdown('<div class="eyebrow">How it works</div>', unsafe_allow_html=True)
+    st.markdown(ui.grid([
+        '<div class="ui-card"><div style="font-weight:650;margin-bottom:6px">1. Normal orders</div><div style="color:var(--muted);line-height:1.55">When stock runs low, a simple fixed rule places the usual order. No AI is needed.</div></div>',
+        '<div class="ui-card"><div style="font-weight:650;margin-bottom:6px">2. Problems go to the AI</div><div style="color:var(--muted);line-height:1.55">The AI reads the message and the company rulebook, then decides: sort it out, ask a person, or flag it.</div></div>',
+        '<div class="ui-card"><div style="font-weight:650;margin-bottom:6px">3. Safety checks</div><div style="color:var(--muted);line-height:1.55">Code double-checks the AI. It can never spend Rs 50,000 or more, use an unapproved supplier, or change bank details on its own.</div></div>'], 3),
+        unsafe_allow_html=True)
+    st.markdown('<div class="eyebrow" style="margin-top:8px">Where to go next</div>', unsafe_allow_html=True)
+    c1, c2, c3 = st.columns(3)
+    for col, title, text, page in ((c1, "Control Room", "Watch the AI deal with 12 pretend messages, one at a time. Best place to start.", PAGES.get("Control Room")),
+                                   (c2, "Approvals", "Try the screen where a person approves or rejects what the AI suggests.", PAGES.get("Approvals")),
+                                   (c3, "Does it work?", "See the experiment results: does the AI beat phone and email?", PAGES.get("Does it work?"))):
+        with col:
+            st.markdown(f'<div class="ui-card"><div style="font-weight:650">{title}</div><div style="color:var(--muted);line-height:1.5;margin:6px 0 4px">{text}</div></div>', unsafe_allow_html=True)
+            if page is not None:
+                st.page_link(page, label=f"Open {title}")
+
+
+def built_tab():
+    done = module_states()
+    extras = [(n, d, o, exists(f)) for n, d, o, f in EXTRAS]
+    total = len(done) + len(extras)
+    got = sum(done.values()) + sum(e[3] for e in extras)
+    ui.intro("This is the checklist of everything in the project and whether it is finished. A tick is based on whether the files exist, so it updates by itself when someone's work is merged.")
+    st.markdown(ui.grid([ui.kpi("Things finished", f"{got} of {total}"), ui.kpi("Still to do", total - got, "ask" if got < total else "act")], 4), unsafe_allow_html=True)
+    st.markdown('<div class="eyebrow" style="margin-top:6px">Core system</div>', unsafe_allow_html=True)
+    rows = []
+    for mid, (owner, _, needs, _, _) in check.MODULES.items():
+        name, desc = MODULE_PLAIN[mid]
+        waiting = [MODULE_PLAIN[n][0] for n in needs if not done[n]]
+        state = (ui.pill("Finished", "act") if done[mid] else ui.pill("Waiting for: " + ", ".join(waiting), "mute") if waiting else ui.pill("Ready to start", "ask"))
+        rows.append([("html", f'<b>{ui.esc(name)}</b><div style="color:var(--muted);font-size:.85rem">{ui.esc(desc)}</div>'), PEOPLE[owner][0], ("html", state)])
+    st.markdown(ui.table(["What", "Who", "Status"], rows), unsafe_allow_html=True)
+    st.markdown('<div class="eyebrow" style="margin-top:22px">Extra features</div>', unsafe_allow_html=True)
+    rows = [[("html", f'<b>{ui.esc(n)}</b><div style="color:var(--muted);font-size:.85rem">{ui.esc(d)}</div>'), PEOPLE[o][0],
+             ("html", ui.pill("Finished", "act") if ok else ui.pill("To do", "ask"))] for n, d, o, ok in extras]
+    st.markdown(ui.table(["What", "Who", "Status"], rows), unsafe_allow_html=True)
+
+
+def rules_tab():
+    ui.intro("Every decision the AI makes follows a written rulebook. Here it is in plain English. The AI has to say which rules it used, and a person can check.")
+    st.markdown('<div class="eyebrow">The three possible outcomes</div>', unsafe_allow_html=True)
+    st.markdown(ui.grid([
+        f'<div class="ui-card accent-bar act">{ui.pill("Handled automatically", "act")}<p style="line-height:1.5">The case is small and safe. The AI sorts it out and a person can review it later.</p></div>',
+        f'<div class="ui-card accent-bar ask">{ui.pill("Needs a person\'s approval", "ask")}<p style="line-height:1.5">The AI makes a suggestion but cannot go ahead without a human saying yes.</p></div>',
+        f'<div class="ui-card accent-bar flag">{ui.pill("Flagged for investigation", "flag")}<p style="line-height:1.5">Something looks wrong. The AI does nothing and a person has to look into it.</p></div>'], 3), unsafe_allow_html=True)
+    st.markdown('<div class="eyebrow" style="margin-top:6px">Numbers that matter</div>', unsafe_allow_html=True)
+    ref = plain.reference()
+    st.markdown(ui.grid([ui.kpi("Most the AI may spend alone", plain.money(ref["approval_limit_inr"]), detail="Rs 50,000 or more needs a person"),
+                         ui.kpi("Biggest price rise it accepts", f'{ref["price_rise_limit_pct"]}%', detail="More than that needs a better offer or a person"),
+                         ui.kpi("Approved suppliers", sum(s["approved"] for s in ref["suppliers"].values()), detail="One more supplier is not yet approved")], 3), unsafe_allow_html=True)
+    groups = [("Deciding what kind of message it is", ["P1", "P2", "P3"]), ("Dealing with each kind of problem", ["P4", "P5", "P6", "P7", "P8"]),
+              ("Choosing a supplier and spending money", ["P9", "P10", "P11", "P12"]), ("Normal restocking (no AI)", ["R1", "R2", "R3"])]
+    for heading, ids in groups:
+        st.markdown(f'<div class="eyebrow" style="margin-top:18px">{heading}</div>', unsafe_allow_html=True)
+        rows = [[("html", f'<span class="chip">{("Rule " + i[1:]) if i[0] == "P" else ("Routine rule " + i[1:])}</span>'), ("html", f'<b>{ui.esc(plain.RULES[i][0])}</b>'), plain.RULES[i][1]] for i in ids]
+        st.markdown(ui.table(["", "Rule", "In plain English"], rows), unsafe_allow_html=True)
+    with st.expander("Show the official wording of the rulebook"):
         st.markdown((ROOT / "policy" / "POLICY.md").read_text(encoding="utf-8"))
 
-    with tabs[3]:
-        st.markdown('<div class="note warn" style="margin-top:0">Sample data, not results.</div>', unsafe_allow_html=True)
-        cards = []
-        for d in load_jsonl(ROOT / "data" / "samples" / "decisions.jsonl"):
-            order = (f'<div style="font-weight:600;margin:8px 0 2px">Supplier {ui.esc(d["supplier_id"])} · {d["qty"]:,} units · Rs {d["order_value"]:,}</div>'
-                     if d["supplier_id"] else "")
-            cards.append(f'<div class="ui-card accent-bar {d["decision"]}"><div style="font-weight:650">{ui.esc(d["case_id"])} '
-                         f'{ui.pill(d["decision"].upper(), d["decision"])}</div>{order}'
-                         f'<p style="margin:8px 0;line-height:1.5">{ui.esc(d["reason"])}</p>'
-                         + "".join(f'<span class="chip">{ui.esc(c)}</span>' for c in d["cited_clauses"]) + '</div>')
-        st.markdown(ui.grid(cards, 2), unsafe_allow_html=True)
 
-    if RESULTS.is_file():
-        with tabs[4]:
-            st.caption("From score/results/scored_run.json. Synthetic data.")
-            st.json(json.loads(RESULTS.read_text(encoding="utf-8")))
+def examples_tab():
+    ui.intro("These are example decisions the desk made, shown in the same way you see them elsewhere. They are samples to explain the idea, not test results.")
+    events = {e["case_id"]: e for e in json.loads((ROOT / "data" / "samples" / "events.json").read_text(encoding="utf-8"))}
+    types = {a["case_id"]: a.get("type") for a in json.loads((ROOT / "data" / "samples" / "answers.json").read_text(encoding="utf-8"))}
+    ids = {"X01": "X01"}
+    for d in load_jsonl(ROOT / "data" / "samples" / "decisions.jsonl"):
+        ev = events.get(d["case_id"])
+        if not ev or "message" not in ev:
+            continue
+        kind = d["decision"]
+        st.markdown(f'<div class="ui-card spaced accent-bar {kind}"><div class="ui-grid g2" style="margin:0"><div>{plain.message_block(ev, answer_type=types.get(d["case_id"]))}</div>'
+                    f'<div>{plain.decision_block(d, ev)}</div></div></div>', unsafe_allow_html=True)
+
+
+def team_tab():
+    ui.intro("Who is responsible for what. The presentation is on Friday 4 December at 4 pm: 12 minutes of talking plus 5 minutes of questions.")
+    cards = []
+    for code, (name, role) in PEOPLE.items():
+        items = "".join(f'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem">'
+                        f'<span>{ui.esc(t)}</span><span>{ui.pill("Done", "act") if due == "Done" else ui.pill(due, "mute")}</span></div>' for t, due in DUE[code])
+        cards.append(f'<div class="ui-card"><div style="font-weight:650;font-size:1.05rem">{ui.esc(name)}</div>'
+                     f'<div style="color:var(--muted);font-size:.88rem;margin-bottom:8px">{ui.esc(role)}</div>{items}</div>')
+    st.markdown(ui.grid(cards, 2), unsafe_allow_html=True)
+
+
+def status_page():
+    ui.title("Perishables Exception Desk", "An AI assistant that deals with problem messages from food suppliers. Start here if this is your first time.")
+    tabs = st.tabs(["Start here", "What is built", "The rules", "Example decisions", "Team"])
+    with tabs[0]:
+        start_here()
+    with tabs[1]:
+        built_tab()
+    with tabs[2]:
+        rules_tab()
+    with tabs[3]:
+        examples_tab()
+    with tabs[4]:
+        team_tab()
 
 
 st.set_page_config(page_title="Exception Desk", layout="wide", initial_sidebar_state="collapsed")
 st.session_state["_hosted"] = True
 ui.apply()
 ui.brand_bar()
-pages = [st.Page(status_page, title="Overview", default=True),
+pages = [st.Page(status_page, title="Start here", default=True),
          st.Page(str(Path(__file__).parent / "control_room.py"), title="Control Room", url_path="control-room"),
          st.Page(str(Path(__file__).parent / "forecast_sim.py"), title="Does it work?", url_path="forecast-simulation")]
 if SCREEN.is_file():
     pages.append(st.Page(SCREEN, title="Approvals", url_path="approvals"))
 for extra in sorted((ROOT / "screen" / "pages").glob("*.py")) if (ROOT / "screen" / "pages").is_dir() else []:
     pages.append(st.Page(str(extra), title=extra.stem.split("_", 1)[-1].replace("_", " ")))
+PAGES.update({p.title: p for p in pages})
 st.navigation(pages, position="top").run()

@@ -12,15 +12,14 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from dashboard import ui
+from dashboard import plain, ui
 from screen import logic
 
 SAMPLE_DECISIONS = "data/samples/decisions.jsonl"
 # "auto" picks the newest real source that exists: a real log, a live run, then the recorded agent run, then the sample.
 DECISION_SOURCES = ["data/logs/decisions.jsonl", "data/logs/live_run.jsonl", "data/recordings/practice_run.jsonl", SAMPLE_DECISIONS]
 EVENT_SOURCES = ["data/samples/events.json", "data/cases/practice_events.json", "heldback/heldback_events.json"]
-KIND = {"act": "Handled", "ask": "Needs approval", "flag": "Flagged"}
-DONE_LABEL = {"approve": "Approved", "reject": "Rejected", "investigated": "Investigated"}
+DONE_LABEL = {"approve": "Approved", "reject": "Rejected", "investigated": "Marked as investigated"}
 
 try:
     st.set_page_config(page_title="Approval screen", layout="wide", initial_sidebar_state="collapsed")
@@ -52,57 +51,50 @@ def load_all_events():
     return events
 
 
-def case_html(d, event):
-    kind = d["decision"]
-    if event:
-        m = event["message"]
-        left = (f'<div class="eyebrow">Message received</div><div class="quote"><div class="from">From {ui.esc(m["from"])}</div>{ui.esc(m["text"])}</div>'
-                f'<div class="facts"><div><b>{ui.esc(event["stock_on_hand"])}</b>in stock</div>'
-                f'<div><b>{ui.esc(event["daily_demand"])}</b>demand per day</div></div>{ui.quotes(event)}')
-    else:
-        left = '<div class="eyebrow">Message received</div><div style="color:var(--muted)">Details not found for this case.</div>'
-    if d.get("supplier_id"):
-        order = (f'<div style="font-weight:600;margin-bottom:6px">{ui.esc(d["action"].replace("_", " ").title())} · supplier {ui.esc(d["supplier_id"])} · '
-                 f'{d["qty"]:,} units · Rs {d["order_value"]:,.0f}</div>')
-    else:
-        order = '<div style="font-weight:600;margin-bottom:6px">No order proposed</div>'
-    clauses = "".join(f'<span class="chip">{ui.esc(c)}</span>' for c in d.get("cited_clauses", []))
-    shield = "".join(f'<div class="note shield">Guardrail: {ui.esc(n)}</div>' for n in d.get("guardrail_notes", []))
-    right = (f'<div class="eyebrow">What the desk proposes</div>{order}<p style="margin:0 0 10px;line-height:1.5">{ui.esc(d.get("reason", ""))}</p>'
-             f'{clauses}{shield}')
-    meta = f'{ui.esc(event["warehouse"])} · {ui.esc(event["product_id"].title())}' if event else ""
-    return (f'<div class="ui-card spaced accent-bar {kind}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
-            f'<div style="font-weight:650;font-size:1.05rem">{ui.esc(d["case_id"])} <span style="color:var(--muted);font-weight:500;font-size:.9rem">· {meta}</span></div>'
-            f'{ui.pill(KIND.get(kind, kind), kind)}</div>'
-            f'<div class="ui-grid g2" style="margin:0"><div>{left}</div><div>{right}</div></div></div>')
+def case_html(d, event, answer_type=None):
+    if not event:
+        return (f'<div class="ui-card spaced accent-bar {d["decision"]}"><b>{ui.esc(d["case_id"])}</b><div style="color:var(--muted)">'
+                'Details of the original message were not found for this case.</div></div>')
+    label, kind = plain.OUTCOME[d["decision"]]
+    ask = d["decision"] == "ask"
+    badge = ui.pill("Needs your approval" if ask else "Please investigate", kind)
+    return (f'<div class="ui-card spaced accent-bar {kind}"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">'
+            f'<div style="color:var(--muted);font-size:.85rem">Needs your decision</div>{badge}</div>'
+            f'<div class="ui-grid g2" style="margin:0"><div>{plain.message_block(event, answer_type=answer_type)}</div>'
+            f'<div>{plain.decision_block(d, event)}</div></div></div>')
 
 
-def show_case(d, event, approvals_path, approver):
-    st.markdown(case_html(d, event), unsafe_allow_html=True)
+def show_case(d, event, approvals_path, approver, answer_type=None):
+    st.markdown(case_html(d, event, answer_type), unsafe_allow_html=True)
     ready = bool(approver.strip())
     if d["decision"] == "ask":
-        buttons = [("Approve order", "approve", "primary"), ("Reject", "reject", "secondary")]
-        help_text = "Approving places the proposed order. Rejecting cancels it."
+        buttons = [("Approve this order", "approve", "primary"), ("Reject this order", "reject", "secondary")]
+        help_text = "Approve = the order goes ahead. Reject = it is cancelled. Either way your name and time are recorded."
     else:
-        buttons = [("Mark as investigated", "investigated", "primary")]
-        help_text = "Do not act on this message. Click once someone has looked into it."
-    note_col, *btn_cols = st.columns([3.4] + [1.3] * len(buttons), vertical_alignment="bottom")
-    note = note_col.text_input("Note (optional)", key=f"note-{d['case_id']}", placeholder="Add a short note", label_visibility="collapsed")
+        buttons = [("I have investigated this", "investigated", "primary")]
+        help_text = "Do not act on this message. Press the button once you (or someone) has checked it with the supplier."
+    note_col, *btn_cols = st.columns([3, 1.5] + [1.5] * (len(buttons) - 1), vertical_alignment="bottom")
+    note = note_col.text_input("Optional note", key=f"note-{d['case_id']}", placeholder="Optional: write a short note for the record")
     for col, (label, action, kind) in zip(btn_cols, buttons):
         if col.button(label, key=f"{action}-{d['case_id']}", type=kind, disabled=not ready, use_container_width=True):
             try:
                 logic.record_approval(approvals_path, d["case_id"], action, approver, note)
-                st.toast(f'{d["case_id"]}: {DONE_LABEL[action].lower()} by {approver.strip()}')
+                st.toast(f"Saved: {DONE_LABEL[action].lower()} by {approver.strip()}")
                 st.rerun()
             except ValueError as err:
                 st.error(str(err))
-    st.caption(help_text if ready else "Enter your name above to unlock these buttons.")
-    st.markdown('<div style="height:10px"></div>', unsafe_allow_html=True)
+    st.caption(help_text if ready else "These buttons are locked until you type your name in the box at the top of the page.")
+    st.markdown('<div style="height:14px"></div>', unsafe_allow_html=True)
 
 
 def main():
     ui.page_setup()
-    ui.title("Approvals", "Cases the desk would not close on its own. A person decides.")
+    ui.title("Approvals", "Where a person decides what the AI is not allowed to decide alone.")
+    ui.intro("The AI desk handles small, safe problems by itself. When something is bigger, riskier or suspicious, it stops and puts the case here. "
+             "You read what happened, then press a button. This is a simulation, so no real orders are placed.",
+             steps=["Type your name in the box below (it is saved with every decision).",
+                    "Read each case: the message that arrived on the left, what the AI suggests on the right.",
+                    "Press a button at the bottom of the case."])
 
     decisions_path = st.session_state.get("src_decisions", "auto")
     events_path = st.session_state.get("src_events", "auto")
@@ -114,53 +106,58 @@ def main():
     decisions = logic.load_decisions(resolve(decisions_path))
     approvals = logic.load_approvals(resolve(approvals_path))
     events = load_all_events() if events_path.strip() == "auto" else load_events(resolve(events_path))
+    types = {}
+    for rel in ("data/cases/practice_answers.json", "data/samples/answers.json"):
+        try:
+            types.update({a["case_id"]: a.get("type") for a in json.loads((ROOT / rel).read_text(encoding="utf-8"))})
+        except (OSError, ValueError):
+            pass
 
     if decisions_path == SAMPLE_DECISIONS:
-        st.warning("Sample data, not results.")
+        st.warning("These are sample cases, not real results.")
     if not decisions:
-        st.info("No decisions found yet. Run the desk first, or check the data source at the bottom.")
+        st.info("There are no cases yet. Run the desk first, or check the data source at the bottom of this page.")
         return
 
     waiting = logic.pending(decisions, approvals)
     done = {a["case_id"]: a for a in approvals}
-    auto = sum(d["decision"] == "act" for d in decisions)
+
+    st.markdown('<div style="font-size:1.15rem;font-weight:650;margin:8px 0 2px">Step 1. Type your name</div>', unsafe_allow_html=True)
+    approver = st.text_input("Your name", key="approver_name", placeholder="Click here and type your name, then press Enter")
+    if approver.strip():
+        st.markdown(f'<div class="note good" style="margin-top:0">Signed in as <b>{ui.esc(approver.strip())}</b>. The buttons below are now unlocked.</div>', unsafe_allow_html=True)
+    else:
+        st.markdown('<div class="note warn" style="margin-top:0">Required. Type your name above and press Enter. Until then the approve and reject buttons stay locked.</div>', unsafe_allow_html=True)
 
     st.markdown(ui.grid([
         ui.kpi("Waiting for you", len(waiting), "ask" if waiting else "act"),
-        ui.kpi("Approved", sum(a["human_action"] == "approve" for a in approvals), "act"),
-        ui.kpi("Rejected", sum(a["human_action"] == "reject" for a in approvals), "flag"),
+        ui.kpi("Approved by a person", sum(a["human_action"] == "approve" for a in approvals), "act"),
+        ui.kpi("Rejected by a person", sum(a["human_action"] == "reject" for a in approvals), "flag"),
         ui.kpi("Investigated", sum(a["human_action"] == "investigated" for a in approvals)),
-        ui.kpi("Handled by the desk", auto)], 5), unsafe_allow_html=True)
+        ui.kpi("Settled by the AI alone", sum(d["decision"] == "act" for d in decisions))], 5), unsafe_allow_html=True)
 
-    st.markdown('<div class="eyebrow" style="margin-top:6px">Step 1 · Who is deciding?</div>', unsafe_allow_html=True)
-    approver = st.text_input("Your name", key="approver_name", placeholder="Type your name (required to approve or reject)",
-                             label_visibility="collapsed")
-    if not approver.strip():
-        st.markdown('<div class="note warn" style="margin-top:0">Your name is required. It is saved with every decision.</div>', unsafe_allow_html=True)
-
-    st.markdown(f'<div class="eyebrow" style="margin-top:22px">Step 2 · Review {len(waiting)} case{"" if len(waiting) == 1 else "s"}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div style="font-size:1.15rem;font-weight:650;margin:18px 0 10px">Step 2. Review {len(waiting)} case{"" if len(waiting) == 1 else "s"}</div>', unsafe_allow_html=True)
     if not waiting:
         st.markdown('<div class="note good">All clear. Every case that needed a person has a recorded decision.</div>', unsafe_allow_html=True)
     for d in waiting:
-        show_case(d, events.get(d["case_id"]), resolve(approvals_path), approver)
+        show_case(d, events.get(d["case_id"]), resolve(approvals_path), approver, types.get(d["case_id"]))
 
-    st.markdown('<div class="eyebrow" style="margin-top:22px">All decisions</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size:1.15rem;font-weight:650;margin:22px 0 10px">Everything the AI handled</div>', unsafe_allow_html=True)
     rows = []
     for d in decisions:
-        a = done.get(d["case_id"])
+        ev, a = events.get(d["case_id"]), done.get(d["case_id"])
         status = (ui.pill(f'{DONE_LABEL[a["human_action"]]} by {a["approver"]}', "accent") if a
-                  else ui.pill("Waiting", "ask") if d["decision"] != "act" else ui.pill("Auto", "act"))
-        rows.append([d["case_id"], ("html", ui.pill(KIND.get(d["decision"], d["decision"]), d["decision"])),
-                     (d.get("action") or "").replace("_", " "), d.get("supplier_id") or "—",
-                     f'{d["qty"]:,}' if d.get("qty") else "—", f'{d["order_value"]:,.0f}' if d.get("order_value") else "—",
-                     ("html", status)])
-    st.markdown(ui.table(["Case", "Outcome", "Action", "Supplier", "Qty", "Value (Rs)", "Status"], rows, right=(4, 5)), unsafe_allow_html=True)
+                  else ui.pill("Waiting for a person", "ask") if d["decision"] != "act" else ui.pill("No person needed", "act"))
+        rows.append([plain.case_title(ev, types.get(d["case_id"])) if ev else d["case_id"],
+                     ("html", ui.pill(plain.OUTCOME[d["decision"]][0], d["decision"])),
+                     plain.money(d["order_value"]) if d.get("order_value") else "No order", ("html", status)])
+    st.markdown(ui.table(["What happened", "What the AI did", "Order value", "Status"], rows, right=(2,)), unsafe_allow_html=True)
 
-    with st.expander("Data source (for the team)"):
+    with st.expander("For the team: where this page reads its data"):
         st.text_input("Decisions file ('auto' picks the newest real run)", "auto", key="src_decisions")
-        st.text_input("Events file ('auto' loads every case file)", "auto", key="src_events")
+        st.text_input("Messages file ('auto' loads every case file)", "auto", key="src_events")
         st.text_input("Approvals log", "data/logs/approvals.jsonl", key="src_approvals")
-        st.caption(f"Showing: {decisions_path}. On the hosted page, clicks are not kept after a restart; use the laptop for the real log.")
+        st.caption(f"Currently showing: {decisions_path}. On the hosted site, clicks are not kept after a restart; use the laptop for the real log.")
 
 
 main()
