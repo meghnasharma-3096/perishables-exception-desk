@@ -58,8 +58,8 @@ def case_html(d, event, answer_type=None):
     label, kind = plain.OUTCOME[d["decision"]]
     ask = d["decision"] == "ask"
     badge = ui.pill("Needs your approval" if ask else "Please investigate", kind)
-    return (f'<div class="ui-card spaced accent-bar {kind}"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">'
-            f'<div style="color:var(--muted);font-size:.85rem">Needs your decision</div>{badge}</div>'
+    return (f'<div class="ui-card spaced accent-bar {kind}"><div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:4px">'
+            f'{badge}</div>'
             f'<div class="ui-grid g2" style="margin:0"><div>{plain.message_block(event, answer_type=answer_type)}</div>'
             f'<div>{plain.decision_block(d, event)}</div></div></div>')
 
@@ -136,7 +136,7 @@ def main():
         ui.kpi("Investigated", sum(a["human_action"] == "investigated" for a in approvals)),
         ui.kpi("Settled by the AI alone", sum(d["decision"] == "act" for d in decisions))], 5), unsafe_allow_html=True)
 
-    tab_review, tab_audit = st.tabs(["Step 2. Review cases", "Audit trail"])
+    tab_review, tab_audit = st.tabs(["Cases to review", "Audit trail"])
     with tab_review:
         st.markdown(f'<div style="font-size:1.15rem;font-weight:650;margin:18px 0 10px">Step 2. Review {len(waiting)} case{"" if len(waiting) == 1 else "s"}</div>', unsafe_allow_html=True)
         if not waiting:

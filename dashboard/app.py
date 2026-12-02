@@ -78,11 +78,11 @@ def built_tab():
         waiting = [MODULE_PLAIN[n][0] for n in needs if not done[n]]
         state = (ui.pill("Finished", "act") if done[mid] else ui.pill("Waiting for: " + ", ".join(waiting), "mute") if waiting else ui.pill("Ready to start", "ask"))
         rows.append([("html", f'<b>{ui.esc(name)}</b><div style="color:var(--muted);font-size:.85rem">{ui.esc(desc)}</div>'), PEOPLE[owner][0], ("html", state)])
-    st.markdown(ui.table(["What", "Who", "Status"], rows), unsafe_allow_html=True)
+    st.markdown(ui.table(["What", "Who", "Status"], rows, widths=("62%", "14%", "24%")), unsafe_allow_html=True)
     st.markdown('<div class="eyebrow" style="margin-top:22px">Extra features</div>', unsafe_allow_html=True)
     rows = [[("html", f'<b>{ui.esc(n)}</b><div style="color:var(--muted);font-size:.85rem">{ui.esc(d)}</div>'), PEOPLE[o][0],
              ("html", ui.pill("Finished", "act") if ok else ui.pill("To do", "ask"))] for n, d, o, ok in extras]
-    st.markdown(ui.table(["What", "Who", "Status"], rows), unsafe_allow_html=True)
+    st.markdown(ui.table(["What", "Who", "Status"], rows, widths=("62%", "14%", "24%")), unsafe_allow_html=True)
 
 
 def rules_tab():
@@ -102,7 +102,7 @@ def rules_tab():
     for heading, ids in groups:
         st.markdown(f'<div class="eyebrow" style="margin-top:18px">{heading}</div>', unsafe_allow_html=True)
         rows = [[("html", f'<span class="chip">{("Rule " + i[1:]) if i[0] == "P" else ("Routine rule " + i[1:])}</span>'), ("html", f'<b>{ui.esc(plain.RULES[i][0])}</b>'), plain.RULES[i][1]] for i in ids]
-        st.markdown(ui.table(["", "Rule", "In plain English"], rows), unsafe_allow_html=True)
+        st.markdown(ui.table(["", "Rule", "In plain English"], rows, widths=("110px", "22%", "auto")), unsafe_allow_html=True)
     with st.expander("Show the official wording of the rulebook"):
         st.markdown((ROOT / "policy" / "POLICY.md").read_text(encoding="utf-8"))
 
