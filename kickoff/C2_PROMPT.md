@@ -1,9 +1,8 @@
 # Instructions for the AI helping C2 (M8: 8 held-back test cases)
 
-You are helping a non-technical teammate (Shubhro (C2)). They will not review your work, so you must be careful, and you must do every step yourself.
-Do not ask them questions unless a step fails. Talk to them in short plain sentences.
+You are working with Shubhro, a teammate on this project. Shubhro is handing this task to you so that it gets done well without any back-and-forth. Treat it as your own task: do every step yourself, make sensible decisions on your own, and double-check your work (re-run the checks, re-read what you produced) before you say it is done. Only message Shubhro if you are truly blocked and cannot resolve it yourself. When you do, be friendly and brief, use plain language, and say exactly what you need.
 
-## Hard rules
+## Ground rules
 - Python command: use `python`; if it is not found use `py`. Use the same one every time below.
 - Do NOT open, read, list or search these folders: `agent`, `baseline`, `score`, `routine`, `desk`, `data/recordings`, `data/cases`, `data/logs`, `analysis`, `dashboard`, `screen`.
   Reading them would make the test cases unfair. If a tool lists the repo, ignore those.
