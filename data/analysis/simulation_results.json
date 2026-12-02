@@ -1,0 +1,90 @@
+{
+  "no_disruption_reference": {
+    "fill_rate": {
+      "mean": 0.9998398775822869,
+      "p5": 0.9994834604020745,
+      "p95": 1.0
+    },
+    "waste_rate": {
+      "mean": 0.003772720179479489,
+      "p5": 0.0012640653169488365,
+      "p95": 0.008021164021164021
+    }
+  },
+  "assumptions": {
+    "runs": 30,
+    "days": 56,
+    "shelf_life_days": 3,
+    "supplier_lead_days": 1,
+    "reorder_point_x_avg_demand": 1.5,
+    "order_up_to_x_avg_demand": 2.6,
+    "chance_an_order_is_disrupted": 0.12,
+    "disruption_mix": {
+      "delay": 0.45,
+      "rejected_batch": 0.3,
+      "cancellation": 0.25
+    },
+    "delay_extra_days": [
+      2,
+      3,
+      4
+    ],
+    "rejected_share": [
+      0.25,
+      0.4
+    ],
+    "manual_response_lag_days": [
+      1,
+      2,
+      3
+    ],
+    "manual_chance_exception_is_missed": 0.15,
+    "desk_chance_handled_on_its_own": 0.6,
+    "desk_person_approval_lag_days": [
+      0,
+      1
+    ],
+    "desk_chance_exception_is_missed": 0.02,
+    "same_replacement_rule_for_both": "Both regimes replace the lost quantity; only the speed and the miss rate differ."
+  },
+  "note": "SIMULATED. Synthetic demand and assumed disruption rates. Not real results.",
+  "regimes": {
+    "manual": {
+      "fill_rate": {
+        "mean": 0.9512008898712719,
+        "p5": 0.925109772286327,
+        "p95": 0.975808946358968
+      },
+      "waste_rate": {
+        "mean": 0.024980265237444566,
+        "p5": 0.011068068622025456,
+        "p95": 0.03941843043744329
+      }
+    },
+    "desk": {
+      "fill_rate": {
+        "mean": 0.9730630356701873,
+        "p5": 0.9564987746133694,
+        "p95": 0.9862393851112626
+      },
+      "waste_rate": {
+        "mean": 0.020901863543725096,
+        "p5": 0.006528152658339087,
+        "p95": 0.042390979370435226
+      }
+    }
+  },
+  "desk_minus_manual": {
+    "fill_rate_points": {
+      "mean": 0.021862145798915343,
+      "p5": -0.0020704808586157197,
+      "p95": 0.045856980703745776
+    },
+    "waste_rate_points_saved": {
+      "mean": 0.004078401693719469,
+      "p5": -0.032084581779656556,
+      "p95": 0.023917057265738714
+    },
+    "runs_where_desk_better_fill": 27
+  }
+}
