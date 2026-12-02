@@ -71,15 +71,45 @@ def control_room():
     live_ok = live_available()
     live, model = False, "claude-haiku-5-5"
     if live_ok:
-        c_mode, c_speed, c_go = st.columns([2.4, 2.6, 2], vertical_alignment="center")
+        c_mode, c_speed = st.columns([1, 1], vertical_alignment="center")
         live = (c_mode.segmented_control("Mode", ["Saved run", "Live AI run"], default="Saved run", key="cr_mode", label_visibility="collapsed") or "Saved run") == "Live AI run"
     else:
-        c_speed, c_go = st.columns([4.2, 2.4], vertical_alignment="center")
+        c_speed = st.container()
     speed = c_speed.segmented_control("Speed", ["Slow", "Normal", "Fast"], default="Normal", key="cr_speed", label_visibility="collapsed") or "Normal"
-    go = c_go.button("Run the AI now (live)" if live else "Start the demo", type="primary", use_container_width=True)
     if live:
         model = st.selectbox("Which AI model", ["claude-haiku-5-5", "claude-sonnet-5-5"])
     st.caption(source + ("" if live_ok else " Live mode only appears on Meghna's laptop, which holds the AI key."))
+
+    # Run state survives page reruns, so a click on Pause or Stop never loses progress.
+    run = st.session_state.setdefault("cr_run", {"status": "idle", "i": 0, "done": [], "live": live})
+    if run["live"] != live:
+        run.update(status="idle", i=0, done=[], live=live)
+    st.session_state["cr_run"] = run
+
+    def start_fresh(): run.update(status="running", i=0, done=[], live=live)
+    def pause(): run["status"] = "paused"
+    def resume(): run["status"] = "running"
+    def stop(): run["status"] = "stopped"
+
+    status = run["status"]
+    if status in ("idle", "stopped", "finished"):
+        cols = st.columns([1, 3])
+        label = "Run the AI now (live)" if live else ("Start again" if status != "idle" else "Start the demo")
+        cols[0].button(label, type="primary", use_container_width=True, on_click=start_fresh)
+    elif status == "running":
+        cols = st.columns([1, 1, 2])
+        cols[0].button("Pause", type="primary", use_container_width=True, on_click=pause)
+        cols[1].button("Stop", use_container_width=True, on_click=stop)
+    else:
+        cols = st.columns([1, 1, 1, 1])
+        cols[0].button("Continue", type="primary", use_container_width=True, on_click=resume)
+        cols[1].button("Stop", use_container_width=True, on_click=stop)
+        cols[2].button("Restart", use_container_width=True, on_click=start_fresh)
+    note = {"idle": "Nothing is running yet.", "running": f"Running: message {min(run['i'] + 1, len(events))} of {len(events)}. Pause or Stop whenever you like.",
+            "paused": f"Paused after {run['i']} of {len(events)} messages. Press Continue to carry on from here, or Restart to begin again.",
+            "stopped": f"Stopped after {run['i']} of {len(events)} messages. The results so far stay on screen. Press Start again for a fresh run.",
+            "finished": f"Finished. All {len(events)} messages are handled. Press Start again to watch it once more."}[status]
+    st.markdown(f'<div class="note" style="margin:6px 0 14px">{ui.esc(note)}</div>', unsafe_allow_html=True)
     kpis, row, lane_row = st.empty(), st.empty(), st.empty()
 
     def paint(done, shown_event=None, shown_decision=None, thinking=False):
@@ -100,35 +130,43 @@ def control_room():
             row.markdown(f'<div class="ui-grid g2">{left}{right}</div>', unsafe_allow_html=True)
         elif not done:
             row.markdown('<div class="ui-card" style="text-align:center;color:var(--muted);padding:34px">'
-                         'Nothing is running yet. Press <b>Start the demo</b> above.</div>', unsafe_allow_html=True)
+                         'Press <b>Start the demo</b> above to begin.</div>', unsafe_allow_html=True)
         else:
             row.empty()
         lane_row.markdown(lanes(done, events_by_id, types), unsafe_allow_html=True)
 
-    paint(decisions if not go else [])
-    if go:
-        pause = {"Slow": (2.2, 3.5), "Normal": (1.2, 2.2), "Fast": (0.4, 0.8)}[speed]
-        done = []
-        if live:
-            from agent import log, run
-            from agent.client import AnthropicClient
-            client, reference = AnthropicClient(), load_reference()
-            LIVE_LOG.parent.mkdir(parents=True, exist_ok=True)
+    if status == "idle":
+        paint(decisions)
+        return
+    done = run["done"]
+    if status != "running":
+        last = events[run["i"] - 1] if run["i"] else None
+        paint(done, last, done[-1] if done else None)
+        return
+    pause_s = {"Slow": (2.2, 3.5), "Normal": (1.2, 2.2), "Fast": (0.4, 0.8)}[speed]
+    if live:
+        from agent import log, run as agent_run
+        from agent.client import AnthropicClient
+        client, reference = AnthropicClient(), load_reference()
+        LIVE_LOG.parent.mkdir(parents=True, exist_ok=True)
+        if run["i"] == 0:
             LIVE_LOG.write_text("", encoding="utf-8")
-        for event in events:
-            paint(done, event, None, thinking=True)
-            if live:
-                decision = run.decide(event, reference, client, model)
-                log.append_decision(LIVE_LOG, decision)
-            else:
-                time.sleep(pause[0])
-                decision = by_decision.get(event["case_id"])
-                if decision is None:
-                    continue
-            paint(done, event, decision)
-            time.sleep(0.8 if live else pause[1])
+    while run["i"] < len(events):
+        event = events[run["i"]]
+        paint(done, event, None, thinking=True)
+        if live:
+            decision = agent_run.decide(event, reference, client, model)
+            log.append_decision(LIVE_LOG, decision)
+        else:
+            time.sleep(pause_s[0])
+            decision = by_decision.get(event["case_id"])
+        paint(done, event, decision)
+        time.sleep(0.8 if live else pause_s[1])
+        if decision is not None:
             done.append(decision)
-        paint(done, None, None)
+        run["i"] += 1
+    run["status"] = "finished"
+    st.rerun()
 
 
 control_room()
