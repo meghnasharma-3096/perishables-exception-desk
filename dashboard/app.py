@@ -151,12 +151,14 @@ st.set_page_config(page_title="Exception Desk", layout="wide", initial_sidebar_s
 st.session_state["_hosted"] = True
 ui.apply()
 ui.brand_bar()
-pages = [st.Page(status_page, title="Start here", default=True),
-         st.Page(str(Path(__file__).parent / "control_room.py"), title="Control Room", url_path="control-room"),
-         st.Page(str(Path(__file__).parent / "forecast_sim.py"), title="Does it work?", url_path="forecast-simulation")]
+here = Path(__file__).parent
+start = st.Page(status_page, title="Start here", default=True)
+about = st.Page(str(here / "forecast_sim.py"), title="Does it work?", url_path="forecast-simulation")
+product = [st.Page(str(here / "control_room.py"), title="Control Room", url_path="control-room")]
 if SCREEN.is_file():
-    pages.append(st.Page(SCREEN, title="Approvals", url_path="approvals"))
-for extra in sorted((ROOT / "screen" / "pages").glob("*.py")) if (ROOT / "screen" / "pages").is_dir() else []:
-    pages.append(st.Page(str(extra), title=extra.stem.split("_", 1)[-1].replace("_", " ")))
-PAGES.update({p.title: p for p in pages})
+    product.append(st.Page(SCREEN, title="Approvals", url_path="approvals"))
+for extra in sorted((ROOT / "screen" / "pages").glob("*.py")):
+    product.append(st.Page(str(extra), title=extra.stem.split("_", 1)[-1].replace("_", " ")))
+pages = {"The product": product, "About this project": [start, about]}
+PAGES.update({p.title: p for group in pages.values() for p in group})
 st.navigation(pages, position="top").run()

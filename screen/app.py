@@ -136,12 +136,28 @@ def main():
         ui.kpi("Investigated", sum(a["human_action"] == "investigated" for a in approvals)),
         ui.kpi("Settled by the AI alone", sum(d["decision"] == "act" for d in decisions))], 5), unsafe_allow_html=True)
 
-    st.markdown(f'<div style="font-size:1.15rem;font-weight:650;margin:18px 0 10px">Step 2. Review {len(waiting)} case{"" if len(waiting) == 1 else "s"}</div>', unsafe_allow_html=True)
-    if not waiting:
-        st.markdown('<div class="note good">All clear. Every case that needed a person has a recorded decision.</div>', unsafe_allow_html=True)
-    for d in waiting:
-        show_case(d, events.get(d["case_id"]), resolve(approvals_path), approver, types.get(d["case_id"]))
+    tab_review, tab_audit = st.tabs(["Step 2. Review cases", "Audit trail"])
+    with tab_review:
+        st.markdown(f'<div style="font-size:1.15rem;font-weight:650;margin:18px 0 10px">Step 2. Review {len(waiting)} case{"" if len(waiting) == 1 else "s"}</div>', unsafe_allow_html=True)
+        if not waiting:
+            st.markdown('<div class="note good">All clear. Every case that needed a person has a recorded decision.</div>', unsafe_allow_html=True)
+        for d in waiting:
+            show_case(d, events.get(d["case_id"]), resolve(approvals_path), approver, types.get(d["case_id"]))
 
+    with tab_audit:
+        ui.intro("A permanent record of every human decision on this page: who decided, when, what they chose and what the AI had suggested. Newest first. Nothing in this list can be edited from here.")
+        if not approvals:
+            st.markdown('<div class="note">No one has approved or rejected anything yet. Decisions will appear here the moment someone presses a button.</div>', unsafe_allow_html=True)
+        else:
+            by_case = {d["case_id"]: d for d in decisions}
+            rows = []
+            for a in sorted(approvals, key=lambda x: x.get("timestamp", ""), reverse=True):
+                d, ev = by_case.get(a["case_id"]), events.get(a["case_id"])
+                when = str(a.get("timestamp", "")).replace("T", " ")
+                rows.append([when, a["approver"], ("html", ui.pill(DONE_LABEL[a["human_action"]], "accent")),
+                             plain.case_title(ev, types.get(a["case_id"])) if ev else a["case_id"],
+                             plain.OUTCOME[d["decision"]][0] if d else "", a.get("note") or "No note"])
+            st.markdown(ui.table(["When", "Who", "What they did", "Which case", "What the AI had said", "Their note"], rows), unsafe_allow_html=True)
     st.markdown('<div style="font-size:1.15rem;font-weight:650;margin:22px 0 10px">Everything the AI handled</div>', unsafe_allow_html=True)
     rows = []
     for d in decisions:

@@ -43,6 +43,12 @@ h2, h3 {font-weight:600 !important; letter-spacing:-.01em;}
 .stApp button[data-testid^="stBaseButton"], .stApp button[data-testid^="stBaseButton"] *, .stApp .stButton button * {color:var(--text) !important; font-weight:600;}
 .stApp button[data-testid="stBaseButton-primary"] {background:var(--btn) !important; border-color:var(--btn) !important;}
 .stApp button[data-testid="stBaseButton-primary"], .stApp button[data-testid="stBaseButton-primary"] * {color:var(--btn-fg) !important;}
+[data-testid="stPageLink"] a {display:flex; justify-content:space-between; align-items:center; width:100%%; padding:.55rem 1rem; border:1.5px solid var(--accent); border-radius:10px;
+  background:var(--accent-soft); text-decoration:none !important; transition:filter .15s;}
+[data-testid="stPageLink"] a, [data-testid="stPageLink"] a * {color:var(--accent) !important; font-weight:650 !important;}
+[data-testid="stPageLink"] a:hover {filter:brightness(.96);}
+[data-testid="stPageLink"] a::after {content:"→"; color:var(--accent); font-weight:700; font-size:1.05rem;}
+[data-testid="stPageLink"], [data-testid="stPageLink"] > div, [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) {width:100%% !important; margin-top:6px;}
 .stApp button[data-testid^="stBaseButton"]:hover:not(:disabled) {filter:brightness(1.15);}
 .stApp button[data-testid^="stBaseButton"]:disabled {background:var(--soft) !important; border-color:var(--line) !important; cursor:not-allowed; opacity:1 !important;}
 .stApp button[data-testid^="stBaseButton"]:disabled, .stApp button[data-testid^="stBaseButton"]:disabled * {color:var(--muted) !important;}
