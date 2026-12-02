@@ -12,9 +12,16 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import importlib
+
 import check
-from dashboard import ui
-from dashboard import plain
+from dashboard import plain, team_plan, ui
+
+# Streamlit reloads this file on every update but not the helper files it imports, so a hosted site can end up
+# running new page code against old helpers. Reloading them here keeps the two in step without a manual reboot.
+for _module in (check, ui, plain, team_plan):
+    importlib.reload(_module)
+
 from dashboard.team_plan import DUE, EXTRAS, MODULE_PLAIN, PEOPLE
 from contracts.validate import load_jsonl
 
