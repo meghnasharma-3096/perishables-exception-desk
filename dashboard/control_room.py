@@ -97,21 +97,33 @@ def control_room():
             "stopped": f"Stopped after {run['i']} of {len(events)} messages. The results so far stay on screen. Press Start again for a fresh run.",
             "finished": f"Finished. All {len(events)} messages are handled. Press Start again to watch it once more."}[status]
     # Same layout in every state (4 slots), so Streamlit overwrites buttons in place and no stale copy is left behind.
-    cols = st.columns(4)
+    cols = st.columns([1.15, 0.95, 1.05, 4.2], vertical_alignment="center")
     main_label, main_cb = {"idle": ("▶  Start the demo", start_fresh), "running": ("❚❚  Pause", pause), "paused": ("▶  Continue", resume),
                            "stopped": ("↻  Start again", start_fresh), "finished": ("↻  Start again", start_fresh)}[status]
     if live and status == "idle":
         main_label = "▶  Run the AI now (live)"
-    cols[0].button(main_label, type="primary", use_container_width=True, on_click=main_cb, key="cr_main")
+    cols[0].button(main_label, type="primary", on_click=main_cb, key="cr_main")
     if status in ("running", "paused"):
-        cols[1].button("■  Stop", use_container_width=True, on_click=stop, key="cr_stop")
+        cols[1].button("■  Stop", on_click=stop, key="cr_stop")
     else:
         cols[1].empty()
     if status == "paused":
-        cols[2].button("↻  Restart", use_container_width=True, on_click=start_fresh, key="cr_restart")
+        cols[2].button("↻  Restart", on_click=start_fresh, key="cr_restart")
     else:
         cols[2].empty()
-    cols[3].empty()
+    colour = {"act": "var(--act)", "ask": "var(--ask)", "flag": "var(--flag)"}
+    segs = ""
+    for k in range(len(events)):
+        if k < len(run["done"]):
+            c, extra = colour[run["done"][k]["decision"]], ""
+        elif k == run["i"] and status == "running":
+            c, extra = "var(--accent)", "animation:cr-pulse 1s ease-in-out infinite;"
+        else:
+            c, extra = "var(--line)", ""
+        segs += f'<span style="flex:1;height:10px;border-radius:99px;background:{c};{extra}"></span>'
+    cols[3].markdown(f'<style>@keyframes cr-pulse{{0%,100%{{opacity:.35}}50%{{opacity:1}}}}</style>'
+                     f'<div style="display:flex;gap:4px;align-items:center" title="One segment per message: green handled, amber needs approval, red flagged">{segs}</div>'
+                     f'<div style="color:var(--muted);font-size:.78rem;margin-top:6px;text-align:right">{len(run["done"])} of {len(events)} messages done</div>', unsafe_allow_html=True)
     if True:
         st.markdown(f'<div class="note" style="margin:6px 0 14px">{ui.esc(note)}</div>', unsafe_allow_html=True)
     kpis, row, lane_row = st.empty(), st.empty(), st.empty()

@@ -50,7 +50,7 @@ h2, h3 {font-weight:600 !important; letter-spacing:-.01em;}
 [data-testid="stPageLink"] a::after {content:"→"; color:var(--accent); font-weight:700; font-size:1.05rem;}
 [data-testid="stPageLink"], [data-testid="stPageLink"] > div, [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) {width:100%% !important; margin-top:6px;}
 .stApp button[data-testid^="stBaseButton"]:hover:not(:disabled) {filter:brightness(1.15);}
-.stApp button[data-testid^="stBaseButton"] {min-height:46px; border-radius:12px !important; font-size:.98rem; letter-spacing:.01em;
+.stApp button[data-testid^="stBaseButton"] {min-height:44px; min-width:132px; white-space:nowrap; border-radius:12px !important; font-size:.98rem; letter-spacing:.01em;
   transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;}
 .stApp button[data-testid="stBaseButton-primary"] {box-shadow:0 4px 12px -2px rgba(29,78,216,.45);}
 .stApp button[data-testid="stBaseButton-secondary"] {border:1.5px solid var(--line) !important;}
