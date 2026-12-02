@@ -1,0 +1,13 @@
+{
+  "note": "Real run on 3 Dec 2026: python -m agent.repeat_run 5. Summary figures copied from its printed output.",
+  "model": "claude-haiku-5-5",
+  "set": "practice",
+  "repeats": 5,
+  "cases": 12,
+  "calls": 60,
+  "cases_fully_consistent": 11,
+  "agreement_rate": 0.967,
+  "unknown_clauses_cited": 0,
+  "cost_usd": 0.033,
+  "unstable": "Only case T03 varied: 3 of 5 runs gave the same answer, and that answer matches the key."
+}
