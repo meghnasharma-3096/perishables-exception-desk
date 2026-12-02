@@ -27,6 +27,7 @@ html, body, .stApp, [data-testid="stApp"] {background:var(--bg) !important; colo
 [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stStatusWidget"] {display:none !important;}
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none !important;}
 [data-testid="stMainBlockContainer"], .block-container {max-width:1080px; padding:3.4rem 1.6rem 4rem !important;}
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stStatusWidget"], .stDeployButton, .viewerBadge_container__r5tak, [class*="viewerBadge"] {display:none !important;}
 .st-key-brandbar {position:fixed; top:12px; right:22px; z-index:1000002; width:auto !important;}
 div[data-testid="stVerticalBlock"] {gap:.85rem;}
 .stApp p, .stApp li, .stApp label, .stApp span, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
