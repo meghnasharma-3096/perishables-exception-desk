@@ -29,7 +29,7 @@ def pct(x):
 
 
 def section(n, heading, sub):
-    st.markdown(f'<div style="margin:30px 0 12px"><div class="eyebrow">{n}</div>'
+    st.markdown(f'<div style="margin:18px 0 6px"><div class="eyebrow">{n}</div>'
                 f'<div style="font-size:1.25rem;font-weight:600;letter-spacing:-.01em">{ui.esc(heading)}</div>'
                 f'<div class="ui-sub" style="margin:2px 0 0">{ui.esc(sub)}</div></div>', unsafe_allow_html=True)
 

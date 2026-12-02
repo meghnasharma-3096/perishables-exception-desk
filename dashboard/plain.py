@@ -154,7 +154,7 @@ def message_block(event, number=None, total=None, thinking=False, answer_type=No
         f'<tr><td>{html.escape(reference()["suppliers"][q["supplier_id"]]["name"])}'
         f'{"" if reference()["suppliers"][q["supplier_id"]]["approved"] else " (not approved)"}</td>'
         f'<td class="r">Rs {q["unit_price"]:,.0f}</td><td class="r">{q["delivery_days"]} day{"" if q["delivery_days"] == 1 else "s"}</td>'
-        f'<td>{"Rush (expedited)" if q.get("expedited") else "Normal"}</td></tr>' for q in event.get("quotes", []))
+        f'<td>{"Rush" if q.get("expedited") else "Normal"}</td></tr>' for q in event.get("quotes", []))
     quotes = (f'<div class="eyebrow" style="margin-top:14px">Other suppliers who could deliver</div>'
               f'<table class="ui-table compact" style="font-size:.82rem"><thead><tr><th>Supplier</th><th class="r">Price per {html.escape(unit_of(event, False))}</th>'
               f'<th class="r">Delivery</th><th>Type</th></tr></thead><tbody>{rows}</tbody></table>') if rows else ""

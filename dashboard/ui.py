@@ -63,6 +63,12 @@ h2, h3 {font-weight:600 !important; letter-spacing:-.01em;}
 [data-testid="stButtonGroup"] button[aria-checked="true"], [data-testid="stButtonGroup"] button[aria-pressed="true"], [data-testid="stButtonGroup"] button[data-testid*="Active"] {background:var(--accent-soft) !important; border-color:var(--accent) !important;}
 [data-testid="stButtonGroup"] button[aria-checked="true"] p, [data-testid="stButtonGroup"] button[aria-pressed="true"] p, [data-testid="stButtonGroup"] button[data-testid*="Active"] p {color:var(--accent) !important;}
 .ui-card.spaced {margin-bottom:16px;}
+.ui-table.fixed {table-layout:fixed;}
+.stApp [data-testid="stVerticalBlock"] {gap:.85rem;}
+.stApp [data-testid="stCaptionContainer"] {margin-top:4px;}
+.stApp .note {margin:0 0 4px;}
+.stApp [data-testid="stExpander"] {margin-top:4px;}
+.ui-table.compact th, .ui-table.compact td.r, .ui-table.compact td:last-child {white-space:nowrap;}
 .ui-table.compact td, .ui-table.compact th {padding:7px 12px;}
 input, textarea {color:var(--text) !important; -webkit-text-fill-color:var(--text) !important;}
 [data-testid="stSegmentedControl"] button {background:var(--surface); border-color:var(--line); color:var(--muted);}
@@ -94,7 +100,7 @@ input, textarea {color:var(--text) !important; -webkit-text-fill-color:var(--tex
 .pill.act {background:var(--act-bg); color:var(--act);} .pill.ask {background:var(--ask-bg); color:var(--ask);}
 .pill.flag {background:var(--flag-bg); color:var(--flag);} .pill.mute {background:var(--soft); color:var(--muted);}
 .pill.accent {background:var(--accent-soft); color:var(--accent);}
-.chip {display:inline-block; margin:2px 4px 2px 0; padding:2px 9px; border-radius:8px; font-size:.78rem; background:var(--soft); color:var(--muted);}
+.chip {display:inline-block; white-space:nowrap; margin:2px 4px 2px 0; padding:2px 9px; border-radius:8px; font-size:.78rem; background:var(--soft); color:var(--muted);}
 .facts {display:flex; gap:22px; margin-top:6px;} .facts div {font-size:.78rem; color:var(--muted);} .facts b {display:block; font-size:1rem; color:var(--text); font-weight:600;}
 .accent-bar {border-left:4px solid var(--line);} .accent-bar.act {border-left-color:var(--act);}
 .accent-bar.ask {border-left-color:var(--ask);} .accent-bar.flag {border-left-color:var(--flag);}
@@ -106,7 +112,7 @@ input, textarea {color:var(--text) !important; -webkit-text-fill-color:var(--tex
 .ui-table th {text-align:left; font-weight:600; font-size:.76rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted);
   background:var(--soft); padding:10px 14px;}
 .ui-table td, .ui-table tr {background:transparent !important;}
-.ui-table td {padding:11px 14px; border-top:1px solid var(--line); color:var(--text); vertical-align:top;}
+.ui-table td {padding:11px 14px; border-top:1px solid var(--line); color:var(--text); vertical-align:middle;}
 .ui-table td.r, .ui-table th.r {text-align:right; font-variant-numeric:tabular-nums;}
 .bar-row {display:grid; grid-template-columns:240px 1fr 64px; gap:12px; align-items:center; margin:9px 0; font-size:.9rem;}
 .bar-row .track {background:var(--soft); border-radius:99px; height:10px; overflow:hidden;}
@@ -167,7 +173,7 @@ def pill(text, kind="mute"):
     return f'<span class="pill {kind}">{esc(text)}</span>'
 
 
-def table(headers, rows, right=()):
+def table(headers, rows, right=(), widths=None):
     """rows: list of lists of plain strings (escaped here) or ('html', str) for trusted markup."""
     def cell(v, tag, i):
         cls = ' class="r"' if i in right else ""
@@ -175,7 +181,8 @@ def table(headers, rows, right=()):
         return f"<{tag}{cls}>{body}</{tag}>"
     head = "".join(cell(h, "th", i) for i, h in enumerate(headers))
     body = "".join("<tr>" + "".join(cell(v, "td", i) for i, v in enumerate(r)) + "</tr>" for r in rows)
-    return f'<table class="ui-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+    cols = "<colgroup>" + "".join(f'<col style="width:{w}">' for w in widths) + "</colgroup>" if widths else ""
+    return f'<table class="ui-table{" fixed" if widths else ""}">{cols}<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
 
 
 def bars(items, unit="%", highlight=None):
