@@ -8,10 +8,10 @@ import streamlit as st
 
 TOKENS = {
     "light": dict(bg="#f5f6f8", surface="#ffffff", soft="#f0f2f5", line="#e4e7ec", text="#101828", muted="#667085",
-                  accent="#4f46e5", accent_soft="#eef0ff", act="#067647", ask="#b54708", flag="#c0262d",
+                  accent="#4f46e5", btn="#4f46e5", accent_soft="#eef0ff", act="#067647", ask="#b54708", flag="#c0262d",
                   act_bg="#e8f7ef", ask_bg="#fff4e0", flag_bg="#fdecec", shadow="0 1px 2px rgba(16,24,40,.06)"),
     "dark": dict(bg="#0c0e13", surface="#14171e", soft="#1a1e27", line="#262b36", text="#eceef3", muted="#8c94a6",
-                 accent="#8b8ffb", accent_soft="#1d2040", act="#4ade9d", ask="#fbbf24", flag="#ff7b86",
+                 accent="#a5a8ff", btn="#5b5fe0", accent_soft="#1d2040", act="#4ade9d", ask="#fbbf24", flag="#ff7b86",
                  act_bg="#10281e", ask_bg="#2b2210", flag_bg="#2d1417", shadow="none"),
 }
 
@@ -19,7 +19,7 @@ CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 :root {--bg:%(bg)s; --surface:%(surface)s; --soft:%(soft)s; --line:%(line)s; --text:%(text)s; --muted:%(muted)s;
-  --accent:%(accent)s; --accent-soft:%(accent_soft)s; --act:%(act)s; --ask:%(ask)s; --flag:%(flag)s;
+  --accent:%(accent)s; --btn:%(btn)s; --accent-soft:%(accent_soft)s; --act:%(act)s; --ask:%(ask)s; --flag:%(flag)s;
   --act-bg:%(act_bg)s; --ask-bg:%(ask_bg)s; --flag-bg:%(flag_bg)s; --shadow:%(shadow)s;}
 html, body, .stApp, [data-testid="stApp"] {background:var(--bg) !important; color:var(--text);
   font-family:Inter,"Segoe UI",system-ui,sans-serif !important;}
@@ -41,7 +41,7 @@ h2, h3 {font-weight:600 !important; letter-spacing:-.01em;}
 .stButton > button, .stDownloadButton > button {border-radius:10px; font-weight:600; border:1px solid var(--line);
   background:var(--surface); color:var(--text); padding:.5rem 1.1rem; box-shadow:var(--shadow);}
 .stButton > button:hover {border-color:var(--accent); color:var(--accent);}
-.stButton > button[kind="primary"] {background:var(--accent); border-color:var(--accent); color:#fff;}
+.stButton > button[kind="primary"] {background:var(--btn); border-color:var(--btn); color:#fff;}
 .stButton > button[kind="primary"]:hover {filter:brightness(1.08); color:#fff;}
 .stButton > button:disabled {opacity:.45; cursor:not-allowed;}
 .stButton > button p {color:inherit !important;}
@@ -52,7 +52,8 @@ h2, h3 {font-weight:600 !important; letter-spacing:-.01em;}
 .stApp [data-baseweb="input"] > div, .stApp [data-baseweb="base-input"] {border:none !important;}
 .stApp input::placeholder {color:var(--muted) !important; -webkit-text-fill-color:var(--muted) !important; opacity:1;}
 [data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-secondary"]:disabled {background:var(--surface) !important; color:var(--text) !important; border:1px solid var(--line) !important;}
-[data-testid="stBaseButton-primary"] {background:var(--accent) !important; border-color:var(--accent) !important;}
+[data-testid="stBaseButton-primary"] {background:var(--btn) !important; border-color:var(--btn) !important;}
+[data-testid="stBaseButton-primary"]:hover {filter:brightness(1.12); color:#fff !important;}
 [data-testid="stBaseButton-primary"] p {color:#fff !important;}
 [data-testid="stBaseButton-primary"]:disabled {opacity:.4 !important;}
 [data-testid="stButtonGroup"] button {background:var(--surface) !important; border:1px solid var(--line) !important;}
@@ -102,6 +103,7 @@ input, textarea {color:var(--text) !important; -webkit-text-fill-color:var(--tex
   border:1px solid var(--line); border-radius:12px; overflow:hidden;}
 .ui-table th {text-align:left; font-weight:600; font-size:.76rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted);
   background:var(--soft); padding:10px 14px;}
+.ui-table td, .ui-table tr {background:transparent !important;}
 .ui-table td {padding:11px 14px; border-top:1px solid var(--line); color:var(--text); vertical-align:top;}
 .ui-table td.r, .ui-table th.r {text-align:right; font-variant-numeric:tabular-nums;}
 .bar-row {display:grid; grid-template-columns:190px 1fr 64px; gap:12px; align-items:center; margin:9px 0; font-size:.9rem;}
