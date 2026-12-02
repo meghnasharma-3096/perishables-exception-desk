@@ -27,6 +27,8 @@ To run it on your laptop: `pip install streamlit`, then `streamlit run dashboard
 `main` changes **only through pull requests**, and **only Meghna approves and merges them**.
 Never push to `main`. Never merge a pull request yourself.
 
+**C2 and C3: ignore everything below. Open `START_HERE_C2.md` or `START_HERE_C3.md` in this folder.**
+
 ## Setup for coders (Windows, once)
 1. Accept the GitHub invite.
 2. Open PowerShell and check: `git --version` and `python --version` (3.10 or newer). If `python` fails, try `py`.
