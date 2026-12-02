@@ -15,6 +15,9 @@ if str(ROOT) not in sys.path:
 from screen import logic
 
 SAMPLE_DECISIONS = "data/samples/decisions.jsonl"
+# "auto" picks the newest real source that exists: a real log, a live run, then the recorded agent run, then the sample.
+DECISION_SOURCES = ["data/logs/decisions.jsonl", "data/logs/live_run.jsonl", "data/recordings/practice_run.jsonl", SAMPLE_DECISIONS]
+EVENT_SOURCES = ["data/samples/events.json", "data/cases/practice_events.json", "heldback/heldback_events.json"]
 COLORS = {"act": "🟢 ACT", "ask": "🟠 ASK", "flag": "🔴 FLAG"}
 
 try:
@@ -31,6 +34,20 @@ def load_events(path):
         return {e["case_id"]: e for e in json.loads(path.read_text(encoding="utf-8"))}
     except (json.JSONDecodeError, KeyError, TypeError):
         return {}
+
+
+def pick_decisions():
+    for rel in DECISION_SOURCES:
+        if (ROOT / rel).is_file() and (ROOT / rel).stat().st_size > 0:
+            return rel
+    return SAMPLE_DECISIONS
+
+
+def load_all_events():
+    events = {}
+    for rel in EVENT_SOURCES:
+        events.update(load_events(ROOT / rel))
+    return events
 
 
 def show_case(d, event, approvals_path, approver):
@@ -71,19 +88,24 @@ def main():
     st.title("Approval screen")
     with st.sidebar:
         st.header("Files")
-        decisions_path = st.text_input("Decisions", SAMPLE_DECISIONS)
-        events_path = st.text_input("Events", "data/samples/events.json")
+        decisions_path = st.text_input("Decisions (auto = newest real run)", "auto")
+        events_path = st.text_input("Events (auto = all case files)", "auto")
         approvals_path = st.text_input("Approvals", "data/logs/approvals.jsonl")
         approver = st.text_input("Your name (approver)")
         st.caption("On the hosted page, clicks are not saved after a restart. Use a laptop for the real log.")
 
     resolve = lambda p: p if Path(p).is_absolute() else str(ROOT / p)
+    if decisions_path.strip() == "auto":
+        decisions_path = pick_decisions()
     decisions = logic.load_decisions(resolve(decisions_path))
     approvals = logic.load_approvals(resolve(approvals_path))
-    events = load_events(resolve(events_path))
+    events = load_all_events() if events_path.strip() == "auto" else load_events(resolve(events_path))
+    st.caption(f"Showing decisions from {decisions_path}")
 
     if decisions_path == SAMPLE_DECISIONS:
         st.warning("Sample data, not results.")
+    elif "recordings" in decisions_path:
+        st.info("Recorded run of the AI agent on the 12 practice cases. Synthetic data, simulated business.")
     if not decisions:
         st.info("No decisions found yet. Check the path in the sidebar, or run the desk first.")
         return
