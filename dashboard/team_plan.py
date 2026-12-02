@@ -10,7 +10,7 @@ PLAN = [
         ("Merge every pull request; freeze the agent after Thu 6 pm", "Ongoing", None),
     ]),
     ("C2", "Held-back cases and test packs", [
-        ("8 held-back test cases H01-H08 (urgent, sent to Meghna, not pushed)", "Thu noon", "M8"),
+        ("8 held-back test cases H01-H08 (urgent, saved to branch c2)", "Thu noon", "M8"),
         ("Stress cases S01-S08", "Fri 9 am", None),
         ("Injection pack (6 tricky emails)", "Fri 9 am", None),
         ("Limits sweep: Rs 25k, 50k, 1 lakh", "Fri 9 am", None),

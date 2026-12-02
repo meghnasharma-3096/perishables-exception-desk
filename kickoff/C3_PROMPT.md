@@ -7,6 +7,10 @@ Do not ask them questions unless a step fails. Talk in short plain sentences.
 - Python command: use `python`; if not found use `py`.
 - Create or edit files ONLY in `screen/pages/` and `prompts/C3.md`. Edit nothing else. Never run `git` yourself except as told. Never push to `main`.
 - Never put an API key anywhere; no page may call an AI model. Use only data in `data/samples/`, `data/cases/`, `data/recordings/`, `data/reference.json`, and helpers in `screen/logic.py`.
+- LOOK AND FEEL (mandatory): start every page file with `from dashboard import ui` and call `ui.page_setup()` first, then `ui.title("Name", "one-line subtitle")`.
+  Build with the helpers in `dashboard/ui.py` (`ui.kpi`, `ui.grid`, `ui.table`, `ui.bars`, `ui.pill`) rendered with `st.markdown(..., unsafe_allow_html=True)`.
+  Never hard-code colors. Do not use `st.dataframe`, `st.json` or `st.bar_chart`: they ignore the light/dark switch. Keep all text short, plain and friendly (no jargon, no long paragraphs).
+  Look at `dashboard/control_room.py` and `screen/app.py` for examples.
 - Every page shows a clear banner: "Sample data, not results".
 
 ## Steps

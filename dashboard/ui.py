@@ -1,0 +1,193 @@
+"""Shared look for every page: colors, spacing, light/dark switch and small HTML helpers.
+
+Pages never hard-code colors. They call the helpers here, so light and dark both work.
+"""
+import html
+
+import streamlit as st
+
+TOKENS = {
+    "light": dict(bg="#f5f6f8", surface="#ffffff", soft="#f0f2f5", line="#e4e7ec", text="#101828", muted="#667085",
+                  accent="#4f46e5", btn="#4f46e5", accent_soft="#eef0ff", act="#067647", ask="#b54708", flag="#c0262d",
+                  act_bg="#e8f7ef", ask_bg="#fff4e0", flag_bg="#fdecec", shadow="0 1px 2px rgba(16,24,40,.06)"),
+    "dark": dict(bg="#0c0e13", surface="#14171e", soft="#1a1e27", line="#262b36", text="#eceef3", muted="#8c94a6",
+                 accent="#a5a8ff", btn="#5b5fe0", accent_soft="#1d2040", act="#4ade9d", ask="#fbbf24", flag="#ff7b86",
+                 act_bg="#10281e", ask_bg="#2b2210", flag_bg="#2d1417", shadow="none"),
+}
+
+CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root {--bg:%(bg)s; --surface:%(surface)s; --soft:%(soft)s; --line:%(line)s; --text:%(text)s; --muted:%(muted)s;
+  --accent:%(accent)s; --btn:%(btn)s; --accent-soft:%(accent_soft)s; --act:%(act)s; --ask:%(ask)s; --flag:%(flag)s;
+  --act-bg:%(act_bg)s; --ask-bg:%(ask_bg)s; --flag-bg:%(flag_bg)s; --shadow:%(shadow)s;}
+html, body, .stApp, [data-testid="stApp"] {background:var(--bg) !important; color:var(--text);
+  font-family:Inter,"Segoe UI",system-ui,sans-serif !important;}
+[data-testid="stHeader"] {background:var(--bg) !important; border-bottom:1px solid var(--line);}
+[data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stStatusWidget"] {display:none !important;}
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none !important;}
+[data-testid="stMainBlockContainer"], .block-container {max-width:1080px; padding:3.4rem 1.6rem 4rem !important;}
+.st-key-brandbar {position:fixed; top:12px; right:22px; z-index:1000002; width:auto !important;}
+div[data-testid="stVerticalBlock"] {gap:.85rem;}
+.stApp p, .stApp li, .stApp label, .stApp span, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp [data-testid="stMarkdownContainer"], .stApp [data-testid="stCaptionContainer"] {color:var(--text);}
+.stApp [data-testid="stCaptionContainer"], .stApp small {color:var(--muted) !important;}
+h1 {font-size:1.7rem !important; font-weight:650 !important; letter-spacing:-.02em; padding:0 !important;}
+h2, h3 {font-weight:600 !important; letter-spacing:-.01em;}
+/* header nav links */
+[data-testid="stHeader"] a, [data-testid="stHeader"] button, [data-testid="stHeader"] span {color:var(--muted) !important; font-weight:500;}
+[data-testid="stHeader"] a[aria-current="page"], [data-testid="stHeader"] [aria-current="page"] * {color:var(--text) !important;}
+/* buttons */
+.stButton > button, .stDownloadButton > button {border-radius:10px; font-weight:600; border:1px solid var(--line);
+  background:var(--surface); color:var(--text); padding:.5rem 1.1rem; box-shadow:var(--shadow);}
+.stButton > button:hover {border-color:var(--accent); color:var(--accent);}
+.stButton > button[kind="primary"] {background:var(--btn); border-color:var(--btn); color:#fff;}
+.stButton > button[kind="primary"]:hover {filter:brightness(1.08); color:#fff;}
+.stButton > button:disabled {opacity:.45; cursor:not-allowed;}
+.stButton > button p {color:inherit !important;}
+/* inputs */
+.stApp [data-baseweb="input"], .stApp [data-baseweb="input"] > div, .stApp [data-baseweb="base-input"], .stApp [data-baseweb="select"] > div,
+.stApp textarea, .stApp input {background-color:var(--surface) !important; border-color:var(--line) !important; color:var(--text) !important;}
+.stApp [data-baseweb="input"] {border-radius:10px !important; border:1px solid var(--line) !important;}
+.stApp [data-baseweb="input"] > div, .stApp [data-baseweb="base-input"] {border:none !important;}
+.stApp input::placeholder {color:var(--muted) !important; -webkit-text-fill-color:var(--muted) !important; opacity:1;}
+[data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-secondary"]:disabled {background:var(--surface) !important; color:var(--text) !important; border:1px solid var(--line) !important;}
+[data-testid="stBaseButton-primary"] {background:var(--btn) !important; border-color:var(--btn) !important;}
+[data-testid="stBaseButton-primary"]:hover {filter:brightness(1.12); color:#fff !important;}
+[data-testid="stBaseButton-primary"] p {color:#fff !important;}
+[data-testid="stBaseButton-primary"]:disabled {opacity:.4 !important;}
+[data-testid="stButtonGroup"] button {background:var(--surface) !important; border:1px solid var(--line) !important;}
+[data-testid="stButtonGroup"] button p {color:var(--muted) !important;}
+[data-testid="stButtonGroup"] button[aria-checked="true"], [data-testid="stButtonGroup"] button[aria-pressed="true"], [data-testid="stButtonGroup"] button[data-testid*="Active"] {background:var(--accent-soft) !important; border-color:var(--accent) !important;}
+[data-testid="stButtonGroup"] button[aria-checked="true"] p, [data-testid="stButtonGroup"] button[aria-pressed="true"] p, [data-testid="stButtonGroup"] button[data-testid*="Active"] p {color:var(--accent) !important;}
+.ui-card.spaced {margin-bottom:16px;}
+.ui-table.compact td, .ui-table.compact th {padding:7px 12px;}
+input, textarea {color:var(--text) !important; -webkit-text-fill-color:var(--text) !important;}
+[data-testid="stSegmentedControl"] button {background:var(--surface); border-color:var(--line); color:var(--muted);}
+[data-testid="stSegmentedControl"] button[aria-checked="true"], [data-testid="stSegmentedControl"] button[kind*="Active"] {background:var(--accent-soft); color:var(--accent); border-color:var(--accent);}
+[data-testid="stSegmentedControl"] p {color:inherit !important;}
+[data-testid="stExpander"] {border:1px solid var(--line); border-radius:12px; background:var(--surface);}
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * {color:var(--text) !important;}
+[data-testid="stTabs"] button p {color:var(--muted) !important; font-weight:550;}
+[data-testid="stTabs"] button[aria-selected="true"] p {color:var(--text) !important;}
+[data-testid="stAlert"] {border-radius:12px;}
+[data-testid="stToggle"] p {color:var(--muted) !important; font-size:.85rem;}
+.stApp hr {border-color:var(--line);}
+/* building blocks */
+.ui-sub {color:var(--muted); font-size:.95rem; margin:.15rem 0 1.1rem;}
+.ui-card {background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow);}
+.ui-grid {display:grid; gap:14px; margin:0 0 14px;}
+.ui-grid.g2 {grid-template-columns:1fr 1fr;} .ui-grid.g3 {grid-template-columns:repeat(3,1fr);}
+.ui-grid.g4 {grid-template-columns:repeat(4,1fr);} .ui-grid.g5 {grid-template-columns:repeat(5,1fr);}
+.ui-grid.g6 {grid-template-columns:repeat(6,1fr);}
+@media (max-width:760px) {.ui-grid.g2,.ui-grid.g3,.ui-grid.g4,.ui-grid.g5,.ui-grid.g6 {grid-template-columns:1fr 1fr;}}
+.kpi {background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow);}
+.kpi .v {font-size:1.7rem; font-weight:650; letter-spacing:-.02em; line-height:1.15; white-space:nowrap; color:var(--text);}
+.kpi .l {font-size:.78rem; color:var(--muted); margin-top:2px;}
+.kpi .d {font-size:.78rem; margin-top:6px; color:var(--muted);}
+.eyebrow {font-size:.74rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-bottom:8px;}
+.quote {background:var(--soft); border-radius:10px; padding:12px 14px; margin:8px 0 12px; line-height:1.5; color:var(--text);}
+.quote .from {font-size:.8rem; color:var(--muted); margin-bottom:4px;}
+.pill {white-space:nowrap; display:inline-block; padding:3px 11px; border-radius:99px; font-size:.78rem; font-weight:600;}
+.pill.act {background:var(--act-bg); color:var(--act);} .pill.ask {background:var(--ask-bg); color:var(--ask);}
+.pill.flag {background:var(--flag-bg); color:var(--flag);} .pill.mute {background:var(--soft); color:var(--muted);}
+.pill.accent {background:var(--accent-soft); color:var(--accent);}
+.chip {display:inline-block; margin:2px 4px 2px 0; padding:2px 9px; border-radius:8px; font-size:.78rem; background:var(--soft); color:var(--muted);}
+.facts {display:flex; gap:22px; margin-top:6px;} .facts div {font-size:.78rem; color:var(--muted);} .facts b {display:block; font-size:1rem; color:var(--text); font-weight:600;}
+.accent-bar {border-left:4px solid var(--line);} .accent-bar.act {border-left-color:var(--act);}
+.accent-bar.ask {border-left-color:var(--ask);} .accent-bar.flag {border-left-color:var(--flag);}
+.note {font-size:.85rem; padding:8px 12px; border-radius:10px; margin-top:10px;}
+.note.shield {background:var(--soft); color:var(--muted);} .note.good {background:var(--act-bg); color:var(--act);}
+.note.bad {background:var(--flag-bg); color:var(--flag);} .note.warn {background:var(--ask-bg); color:var(--ask);}
+.ui-table {width:100%%; border-collapse:separate; border-spacing:0; font-size:.9rem; background:var(--surface);
+  border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+.ui-table th {text-align:left; font-weight:600; font-size:.76rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted);
+  background:var(--soft); padding:10px 14px;}
+.ui-table td, .ui-table tr {background:transparent !important;}
+.ui-table td {padding:11px 14px; border-top:1px solid var(--line); color:var(--text); vertical-align:top;}
+.ui-table td.r, .ui-table th.r {text-align:right; font-variant-numeric:tabular-nums;}
+.bar-row {display:grid; grid-template-columns:190px 1fr 64px; gap:12px; align-items:center; margin:9px 0; font-size:.9rem;}
+.bar-row .track {background:var(--soft); border-radius:99px; height:10px; overflow:hidden;}
+.bar-row .fill {height:100%%; border-radius:99px; background:var(--muted); opacity:.55;}
+.bar-row .fill.hi {background:var(--accent); opacity:1;} .bar-row .val {text-align:right; font-variant-numeric:tabular-nums; color:var(--text);}
+.step {display:flex; gap:10px; align-items:center; font-size:.9rem; color:var(--muted);}
+.step .n {width:22px; height:22px; border-radius:99px; background:var(--accent-soft); color:var(--accent); font-weight:700; font-size:.78rem;
+  display:inline-flex; align-items:center; justify-content:center;}
+.fade {animation:fade .35s ease;} @keyframes fade {from {opacity:0; transform:translateY(4px)} to {opacity:1; transform:none}}
+.pulse {animation:pulse 1.1s infinite;} @keyframes pulse {0%%{opacity:.4} 50%%{opacity:1} 100%%{opacity:.4}}
+</style>
+"""
+
+
+def esc(value):
+    return html.escape(str(value))
+
+
+def is_dark():
+    return bool(st.session_state.get("theme_dark", False))
+
+
+def apply():
+    """Inject the colors for the current mode. Call once per run, before any content."""
+    st.markdown(CSS % TOKENS["dark" if is_dark() else "light"], unsafe_allow_html=True)
+
+
+def brand_bar():
+    """Light/dark switch, pinned to the top-right of the header on every page."""
+    with st.container(key="brandbar"):
+        st.toggle("Dark mode", key="theme_dark")
+
+
+def page_setup():
+    """For pages that can also run alone (not inside the dashboard)."""
+    if not st.session_state.get("_hosted"):
+        apply()
+        brand_bar()
+
+
+def title(text, sub=""):
+    st.title(text)
+    if sub:
+        st.markdown(f'<div class="ui-sub">{esc(sub)}</div>', unsafe_allow_html=True)
+
+
+def kpi(label, value, color=None, detail=""):
+    style = f' style="color:var(--{color})"' if color else ""
+    extra = f'<div class="d">{esc(detail)}</div>' if detail else ""
+    return f'<div class="kpi"><div class="v"{style}>{esc(value)}</div><div class="l">{esc(label)}</div>{extra}</div>'
+
+
+def grid(items, cols):
+    return f'<div class="ui-grid g{cols} fade">' + "".join(items) + "</div>"
+
+
+def pill(text, kind="mute"):
+    return f'<span class="pill {kind}">{esc(text)}</span>'
+
+
+def table(headers, rows, right=()):
+    """rows: list of lists of plain strings (escaped here) or ('html', str) for trusted markup."""
+    def cell(v, tag, i):
+        cls = ' class="r"' if i in right else ""
+        body = v[1] if isinstance(v, tuple) else esc(v)
+        return f"<{tag}{cls}>{body}</{tag}>"
+    head = "".join(cell(h, "th", i) for i, h in enumerate(headers))
+    body = "".join("<tr>" + "".join(cell(v, "td", i) for i, v in enumerate(r)) + "</tr>" for r in rows)
+    return f'<table class="ui-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+
+
+def bars(items, unit="%", highlight=None):
+    """items: list of (label, value). Horizontal bars on a 0..max scale."""
+    top = max(v for _, v in items) or 1
+    rows = "".join(f'<div class="bar-row"><div>{esc(l)}</div><div class="track"><div class="fill{" hi" if l == highlight else ""}" '
+                   f'style="width:{v / top * 100:.1f}%"></div></div><div class="val">{v:.1f}{unit}</div></div>' for l, v in items)
+    return f'<div class="ui-card">{rows}</div>'
+
+
+def quotes(event):
+    """Small table of the supplier quotes on an event."""
+    rows = "".join(f'<tr><td>{esc(q["supplier_id"])}</td><td class="r">Rs {q["unit_price"]:,.0f}</td>'
+                   f'<td class="r">{esc(q["delivery_days"])} d</td><td>{"Expedited" if q.get("expedited") else "Standard"}</td></tr>'
+                   for q in event.get("quotes", []))
+    return ('<table class="ui-table compact" style="margin-top:12px;font-size:.82rem"><thead><tr><th>Quote from</th><th class="r">Unit price</th>'
+            f'<th class="r">Delivery</th><th>Type</th></tr></thead><tbody>{rows}</tbody></table>')
