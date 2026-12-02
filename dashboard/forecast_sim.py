@@ -20,6 +20,10 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
+NAMES = {"neural network (16-8)": "Neural network (AI)", "7-day average": "Average of the last 7 days", "exponential smoothing": "Smoothed average",
+         "same weekday last week": "Same day last week", "naive (yesterday)": "Just use yesterday's number"}
+
+
 def pct(x):
     return f"{x * 100:.1f}%"
 
@@ -31,53 +35,55 @@ def section(n, heading, sub):
 
 
 def forecast_sim():
-    ui.title("Does it work?", "Three tests. All use made-up data, so read them as a test of method, not a promise of savings.")
+    ui.title("Does it work?", "Three experiments that test whether this idea is any good.")
+    ui.intro("We cannot test this on a real business, so we ran experiments on invented (synthetic) data. Each section below asks one question and answers it with numbers. "
+             "Because the data is made up, read the results as evidence that the method works, not as a promise of real savings.")
     sim, fore, repeat = load(SIM), load(FORE), load(REPEAT)
 
-    section("1 · Simulation", "Does the desk beat phone and email?", "30 simulated runs of 56 days, 5 perishable products.")
+    section("Experiment 1", "Does the AI desk handle problems better than phone and email?", "We simulated 30 different 56-day periods for 5 products, with deliveries randomly going wrong. In each one we compared a human working by phone and email with the AI desk.")
     if sim is None:
         st.info("Not generated yet. Run: python -m analysis.simulate")
     else:
         a, manual, desk, calm = sim["assumptions"], sim["regimes"]["manual"], sim["regimes"]["desk"], sim["no_disruption_reference"]
         gain = (desk["fill_rate"]["mean"] - manual["fill_rate"]["mean"]) * 100
         st.markdown(ui.grid([
-            ui.kpi("Orders filled · phone and email", pct(manual["fill_rate"]["mean"]),
-                   detail=f'Typical range {pct(manual["fill_rate"]["p5"])} to {pct(manual["fill_rate"]["p95"])}'),
-            ui.kpi("Orders filled · the desk", pct(desk["fill_rate"]["mean"]),
-                   detail=f'+{gain:.1f} points · better in {sim["desk_minus_manual"]["runs_where_desk_better_fill"]} of {a["runs"]} runs'),
-            ui.kpi("Spoiled stock · phone vs desk", f'{pct(manual["waste_rate"]["mean"])} → {pct(desk["waste_rate"]["mean"])}',
-                   detail=f'With no disruptions at all: {pct(calm["fill_rate"]["mean"])} filled')], 3), unsafe_allow_html=True)
-        with st.expander("Assumptions behind the simulation"):
-            rows = [["Runs and days", f'{a["runs"]} runs, {a["days"]} days each'],
-                    ["Shelf life", f'{a["shelf_life_days"]} days'],
-                    ["Orders disrupted", f'{a["chance_an_order_is_disrupted"] * 100:.0f}% of orders'],
-                    ["Phone and email", f'{a["manual_chance_exception_is_missed"] * 100:.0f}% of problems missed, reply takes {min(a["manual_response_lag_days"])} to {max(a["manual_response_lag_days"])} days'],
-                    ["The desk", f'{a["desk_chance_handled_on_its_own"] * 100:.0f}% handled alone, {a["desk_chance_exception_is_missed"] * 100:.0f}% missed'],
-                    ["Replacement rule", "Same for both. Only speed and misses differ."]]
-            st.markdown(ui.table(["Assumption", "Value"], rows), unsafe_allow_html=True)
+            ui.kpi("Customer orders delivered in full: phone and email", pct(manual["fill_rate"]["mean"]),
+                   detail=f'Usually between {pct(manual["fill_rate"]["p5"])} and {pct(manual["fill_rate"]["p95"])}'),
+            ui.kpi("Customer orders delivered in full: AI desk", pct(desk["fill_rate"]["mean"]),
+                   detail=f'{gain:.1f} points higher. Better in {sim["desk_minus_manual"]["runs_where_desk_better_fill"]} of {a["runs"]} periods'),
+            ui.kpi("Stock that went bad: phone and email → AI desk", f'{pct(manual["waste_rate"]["mean"])} → {pct(desk["waste_rate"]["mean"])}',
+                   detail=f'If nothing ever went wrong, {pct(calm["fill_rate"]["mean"])} would be delivered in full')], 3), unsafe_allow_html=True)
+        with st.expander("See the made-up assumptions behind this experiment"):
+            rows = [["Length of experiment", f'{a["runs"]} separate periods of {a["days"]} days'],
+                    ["How long the food stays fresh", f'{a["shelf_life_days"]} days'],
+                    ["Orders that go wrong", f'{a["chance_an_order_is_disrupted"] * 100:.0f}% of orders'],
+                    ["Human on phone and email", f'misses {a["manual_chance_exception_is_missed"] * 100:.0f}% of problems and takes {min(a["manual_response_lag_days"])} to {max(a["manual_response_lag_days"])} days to respond'],
+                    ["AI desk", f'settles {a["desk_chance_handled_on_its_own"] * 100:.0f}% of problems alone and misses {a["desk_chance_exception_is_missed"] * 100:.0f}%'],
+                    ["Fair comparison", "Both replace lost goods in the same way. Only the speed and the number of missed problems differ."]]
+            st.markdown(ui.table(["What we assumed", "Value"], rows), unsafe_allow_html=True)
 
-    section("2 · Forecasting", "Is a neural network worth it?", "Predicting next-day demand from 92 days of history, tested on the next 28.")
+    section("Experiment 2", "Would a neural network predict demand better than simple maths?", "A neural network is an AI that learns patterns. We gave it 92 days of sales history and asked it to predict tomorrow, for the next 28 days. We compared it with simple methods like averaging recent sales.")
     if fore is None:
         st.info("Not generated yet. Run: python -m analysis.forecast")
     else:
         results = sorted(fore["results"], key=lambda r: r["mape_percent"])
-        st.markdown(ui.bars([(r["method"].title() if "network" not in r["method"] else "Neural network", r["mape_percent"]) for r in results],
-                            highlight="Neural network"), unsafe_allow_html=True)
-        st.caption("Average error in percent. Shorter bar is better.")
+        st.markdown(ui.bars([(NAMES.get(r["method"], r["method"].title()), r["mape_percent"]) for r in results],
+                            highlight=NAMES["neural network (16-8)"]), unsafe_allow_html=True)
+        st.caption("The bar shows how far off the prediction was, on average, in percent. A shorter bar means a better prediction.")
         best, simple = results[0], next(r for r in results if "network" not in r["method"])
         if "network" in best["method"]:
-            st.markdown(f'<div class="note good">The network is a little better: {best["mape_percent"]:.1f}% error against {simple["mape_percent"]:.1f}% for the best simple method. '
-                        'A small gain for a lot more complexity. The desk does not use forecasts to decide.</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="note good">The neural network was a little more accurate: off by {best["mape_percent"]:.1f}% against {simple["mape_percent"]:.1f}% for the best simple method. '
+                        'That is a small gain for a lot more complexity. For the record, the desk does not use forecasts to make its decisions.</div>', unsafe_allow_html=True)
         else:
-            st.markdown(f'<div class="note warn">The best simple method wins: {simple["mape_percent"]:.1f}% against {best["mape_percent"]:.1f}%.</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="note warn">A simple method won: off by {simple["mape_percent"]:.1f}% against {best["mape_percent"]:.1f}% for the neural network.</div>', unsafe_allow_html=True)
 
     if repeat:
-        section("3 · Consistency", "Does the agent give the same answer twice?", f'Each practice case run {repeat["repeats"]} times with {repeat["model"]}.')
+        section("Experiment 3", "Does the AI give the same answer every time?", f'AI models can reply differently to the same question. We gave the AI each of the 12 practice messages {repeat["repeats"]} times ({repeat["model"]}) and checked whether it stayed consistent.')
         st.markdown(ui.grid([
-            ui.kpi("Cases with the same answer every time", f'{repeat["cases_fully_consistent"]} of {repeat["cases"]}'),
-            ui.kpi("Overall agreement", pct(repeat["agreement_rate"])),
-            ui.kpi("Made-up policy clauses cited", repeat["unknown_clauses_cited"], "act"),
-            ui.kpi("Cost of all runs", f'${repeat["cost_usd"]:.2f}')], 4), unsafe_allow_html=True)
+            ui.kpi("Messages answered the same way every time", f'{repeat["cases_fully_consistent"]} of {repeat["cases"]}'),
+            ui.kpi("How often the answers agreed", pct(repeat["agreement_rate"])),
+            ui.kpi("Times it quoted a rule that does not exist", repeat["unknown_clauses_cited"], "act"),
+            ui.kpi("Total cost of the 60 AI calls", f'${repeat["cost_usd"]:.2f}')], 4), unsafe_allow_html=True)
         if repeat.get("unstable"):
             st.markdown(f'<div class="note warn">{ui.esc(repeat["unstable"])}</div>', unsafe_allow_html=True)
 

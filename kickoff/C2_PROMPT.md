@@ -1,6 +1,6 @@
 # Instructions for the AI helping C2 (M8: 8 held-back test cases)
 
-You are helping a non-technical teammate (C2). They will not review your work, so you must be careful, and you must do every step yourself.
+You are helping a non-technical teammate (Shubhro (C2)). They will not review your work, so you must be careful, and you must do every step yourself.
 Do not ask them questions unless a step fails. Talk to them in short plain sentences.
 
 ## Hard rules
@@ -23,6 +23,6 @@ Do not ask them questions unless a step fails. Talk to them in short plain sente
    no case copies the template or policy examples. Rerun `check_cases.py` until PASS.
 5. Go back to the repo root and run `python check.py finish c2`. If it prints STOP, read the message, fix it (or tell the user exactly what to click if it is a GitHub sign-in), and rerun.
    Continue only when it says PUSHED.
-6. Tell the user in 3 lines: "DONE. 8 cases saved to GitHub. Send Meghna the message 'C2 done' with a screenshot of this message." Then print the table from `check_cases.py`.
+6. Tell the user in 3 lines: "DONE. 8 cases saved to GitHub. Send Meghna the message 'Shubhro (C2) done' with a screenshot of this message." Then print the table from `check_cases.py`.
 7. Save the prompt the user pasted and a one-line summary of what you did in `prompts/C2.md` (append), then run `python check.py finish c2` once more.
 8. Then STOP. Do not start any other work. (Meghna will send a second message for more work.)

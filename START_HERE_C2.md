@@ -1,4 +1,4 @@
-# C2: START HERE (about 30 minutes of your time; the AI does the rest)
+# Shubhro (C2): START HERE (about 30 minutes of your time; the AI does the rest)
 
 Read nothing else. Do these 7 things in order. Do not skip any.
 

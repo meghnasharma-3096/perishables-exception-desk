@@ -1,4 +1,4 @@
-# Instructions for the AI helping C2: Part 2 (extra work). Only after `python check.py finish c2` has already said PUSHED once.
+# Instructions for the AI helping Shubhro (C2): Part 2 (extra work). Only after `python check.py finish c2` has already said PUSHED once.
 
 Same hard rules as `kickoff/C2_PROMPT.md` (use `python` or `py`; do NOT read agent, baseline, score, routine, desk, data/recordings, data/cases, data/logs, analysis, dashboard, screen;
 no API key; do not run git yourself; do not push to main). Write files ONLY in `extras/c2/` and `prompts/C2.md`. Do not ask the user questions unless a step fails.
@@ -16,4 +16,4 @@ no API key; do not run git yourself; do not push to main). Write files ONLY in `
    After A and B, re-derive each answer independently a second time from the policy and fix any difference. Validate the JSON files with the shapes in the template.
 4. Run `python check.py finish c2`. Continue only when it says PUSHED (fix and rerun otherwise).
 5. Append the prompt and a one-line summary to `prompts/C2.md`, run `python check.py finish c2` once more.
-6. Tell the user: "DONE. Send Meghna the message 'C2 part 2 done' with a screenshot of this message." Then stop.
+6. Tell the user: "DONE. Send Meghna the message 'Shubhro (C2) part 2 done' with a screenshot of this message." Then stop.

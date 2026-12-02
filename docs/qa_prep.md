@@ -9,7 +9,7 @@ Keep every answer under 30 seconds. Bracketed numbers come from the scored run.
 3. **Who is responsible when it is wrong?** The policy owner (assumed: the planning manager). Anything above the limit goes to a named person, every decision is logged with
    the clauses it used, and the agent cannot exceed the limits because code enforces them.
 4. **Why Rs 50,000?** It is an assumption. India's GFR Rule 154 uses Rs 50,000 as a threshold for purchases without quotation, and firms set their own. A higher limit means fewer
-   cases for people and more risk. We can show how many cases would change at Rs 25,000 or Rs 1 lakh (C2's limits sweep, if finished).
+   cases for people and more risk. We can show how many cases would change at Rs 25,000 or Rs 1 lakh (Shubhro (C2)'s limits sweep, if finished).
 5. **Is this real data?** No. Everything is synthetic and the business is simulated. We say so on every slide and screen. The results show method, not real savings.
 6. **How much does it cost?** About [x] cents per case with Haiku and [x] with Sonnet, measured. We did not count build, monitoring or the cost of a wrong decision.
 7. **Why Haiku and Sonnet, which is better?** [Result on held-back cases and cost.] We would start with the cheaper model and move up only if errors justify the cost.

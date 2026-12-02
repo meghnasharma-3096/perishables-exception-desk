@@ -1,4 +1,4 @@
-# C2: M8 (8 test cases)
+# Shubhro (C2): M8 (8 test cases)
 
 **Do not follow this file. Go to the project root folder and follow `START_HERE_C2.md`.** It uses Git and does everything for you.
 

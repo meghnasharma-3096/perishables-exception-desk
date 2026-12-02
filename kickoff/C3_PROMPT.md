@@ -1,6 +1,6 @@
 # Instructions for the AI helping C3 (six extra screens)
 
-You are helping a non-technical teammate (C3). They will not review your work, so test it yourself and do every step yourself.
+You are helping a non-technical teammate (Chaitanya (C3)). They will not review your work, so test it yourself and do every step yourself.
 Do not ask them questions unless a step fails. Talk in short plain sentences.
 
 ## Hard rules
@@ -25,4 +25,4 @@ Do not ask them questions unless a step fails. Talk in short plain sentences.
 5. Also run `python -m streamlit run screen/app.py --server.headless true --server.port 8599` for 10 seconds in the background to confirm the app starts, then stop it.
 6. Run `python check.py finish c3`. If STOP, read the message, fix (or tell the user exactly what to click if it is a GitHub sign-in), rerun. Continue only on PUSHED.
 7. Save the prompt the user pasted and a one-line note per page (done or skipped) in `prompts/C3.md`, run `python check.py finish c3` once more.
-8. Tell the user: "DONE. N of 6 pages saved to GitHub. Send Meghna the message 'C3 done' with a screenshot of this message." Then stop.
+8. Tell the user: "DONE. N of 6 pages saved to GitHub. Send Meghna the message 'Chaitanya (C3) done' with a screenshot of this message." Then stop.

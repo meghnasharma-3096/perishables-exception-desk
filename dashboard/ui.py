@@ -8,10 +8,10 @@ import streamlit as st
 
 TOKENS = {
     "light": dict(bg="#f5f6f8", surface="#ffffff", soft="#f0f2f5", line="#e4e7ec", text="#101828", muted="#667085",
-                  accent="#4f46e5", btn="#4f46e5", accent_soft="#eef0ff", act="#067647", ask="#b54708", flag="#c0262d",
+                  accent="#1d4ed8", btn="#111827", btn_fg="#ffffff", accent_soft="#e8effd", act="#067647", ask="#b54708", flag="#c0262d",
                   act_bg="#e8f7ef", ask_bg="#fff4e0", flag_bg="#fdecec", shadow="0 1px 2px rgba(16,24,40,.06)"),
     "dark": dict(bg="#0c0e13", surface="#14171e", soft="#1a1e27", line="#262b36", text="#eceef3", muted="#8c94a6",
-                 accent="#a5a8ff", btn="#5b5fe0", accent_soft="#1d2040", act="#4ade9d", ask="#fbbf24", flag="#ff7b86",
+                 accent="#8ab4ff", btn="#f1f5f9", btn_fg="#0b0e14", accent_soft="#14233f", act="#4ade9d", ask="#fbbf24", flag="#ff7b86",
                  act_bg="#10281e", ask_bg="#2b2210", flag_bg="#2d1417", shadow="none"),
 }
 
@@ -19,7 +19,7 @@ CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 :root {--bg:%(bg)s; --surface:%(surface)s; --soft:%(soft)s; --line:%(line)s; --text:%(text)s; --muted:%(muted)s;
-  --accent:%(accent)s; --btn:%(btn)s; --accent-soft:%(accent_soft)s; --act:%(act)s; --ask:%(ask)s; --flag:%(flag)s;
+  --accent:%(accent)s; --btn:%(btn)s; --btn-fg:%(btn_fg)s; --accent-soft:%(accent_soft)s; --act:%(act)s; --ask:%(ask)s; --flag:%(flag)s;
   --act-bg:%(act_bg)s; --ask-bg:%(ask_bg)s; --flag-bg:%(flag_bg)s; --shadow:%(shadow)s;}
 html, body, .stApp, [data-testid="stApp"] {background:var(--bg) !important; color:var(--text);
   font-family:Inter,"Segoe UI",system-ui,sans-serif !important;}
@@ -37,25 +37,21 @@ h2, h3 {font-weight:600 !important; letter-spacing:-.01em;}
 /* header nav links */
 [data-testid="stHeader"] a, [data-testid="stHeader"] button, [data-testid="stHeader"] span {color:var(--muted) !important; font-weight:500;}
 [data-testid="stHeader"] a[aria-current="page"], [data-testid="stHeader"] [aria-current="page"] * {color:var(--text) !important;}
-/* buttons */
-.stButton > button, .stDownloadButton > button {border-radius:10px; font-weight:600; border:1px solid var(--line);
-  background:var(--surface); color:var(--text); padding:.5rem 1.1rem; box-shadow:var(--shadow);}
-.stButton > button:hover {border-color:var(--accent); color:var(--accent);}
-.stButton > button[kind="primary"] {background:var(--btn); border-color:var(--btn); color:#fff;}
-.stButton > button[kind="primary"]:hover {filter:brightness(1.08); color:#fff;}
-.stButton > button:disabled {opacity:.45; cursor:not-allowed;}
-.stButton > button p {color:inherit !important;}
+/* buttons: solid, high contrast, same in every Streamlit version */
+.stApp button[data-testid^="stBaseButton"], .stApp .stButton button {border-radius:10px; font-weight:600; padding:.55rem 1.1rem; box-shadow:var(--shadow);
+  background:var(--surface) !important; border:1px solid var(--line) !important;}
+.stApp button[data-testid^="stBaseButton"], .stApp button[data-testid^="stBaseButton"] *, .stApp .stButton button * {color:var(--text) !important; font-weight:600;}
+.stApp button[data-testid="stBaseButton-primary"] {background:var(--btn) !important; border-color:var(--btn) !important;}
+.stApp button[data-testid="stBaseButton-primary"], .stApp button[data-testid="stBaseButton-primary"] * {color:var(--btn-fg) !important;}
+.stApp button[data-testid^="stBaseButton"]:hover:not(:disabled) {filter:brightness(1.15);}
+.stApp button[data-testid^="stBaseButton"]:disabled {background:var(--soft) !important; border-color:var(--line) !important; cursor:not-allowed; opacity:1 !important;}
+.stApp button[data-testid^="stBaseButton"]:disabled, .stApp button[data-testid^="stBaseButton"]:disabled * {color:var(--muted) !important;}
 /* inputs */
 .stApp [data-baseweb="input"], .stApp [data-baseweb="input"] > div, .stApp [data-baseweb="base-input"], .stApp [data-baseweb="select"] > div,
 .stApp textarea, .stApp input {background-color:var(--surface) !important; border-color:var(--line) !important; color:var(--text) !important;}
 .stApp [data-baseweb="input"] {border-radius:10px !important; border:1px solid var(--line) !important;}
 .stApp [data-baseweb="input"] > div, .stApp [data-baseweb="base-input"] {border:none !important;}
 .stApp input::placeholder {color:var(--muted) !important; -webkit-text-fill-color:var(--muted) !important; opacity:1;}
-[data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-secondary"]:disabled {background:var(--surface) !important; color:var(--text) !important; border:1px solid var(--line) !important;}
-[data-testid="stBaseButton-primary"] {background:var(--btn) !important; border-color:var(--btn) !important;}
-[data-testid="stBaseButton-primary"]:hover {filter:brightness(1.12); color:#fff !important;}
-[data-testid="stBaseButton-primary"] p {color:#fff !important;}
-[data-testid="stBaseButton-primary"]:disabled {opacity:.4 !important;}
 [data-testid="stButtonGroup"] button {background:var(--surface) !important; border:1px solid var(--line) !important;}
 [data-testid="stButtonGroup"] button p {color:var(--muted) !important;}
 [data-testid="stButtonGroup"] button[aria-checked="true"], [data-testid="stButtonGroup"] button[aria-pressed="true"], [data-testid="stButtonGroup"] button[data-testid*="Active"] {background:var(--accent-soft) !important; border-color:var(--accent) !important;}
@@ -106,7 +102,7 @@ input, textarea {color:var(--text) !important; -webkit-text-fill-color:var(--tex
 .ui-table td, .ui-table tr {background:transparent !important;}
 .ui-table td {padding:11px 14px; border-top:1px solid var(--line); color:var(--text); vertical-align:top;}
 .ui-table td.r, .ui-table th.r {text-align:right; font-variant-numeric:tabular-nums;}
-.bar-row {display:grid; grid-template-columns:190px 1fr 64px; gap:12px; align-items:center; margin:9px 0; font-size:.9rem;}
+.bar-row {display:grid; grid-template-columns:240px 1fr 64px; gap:12px; align-items:center; margin:9px 0; font-size:.9rem;}
 .bar-row .track {background:var(--soft); border-radius:99px; height:10px; overflow:hidden;}
 .bar-row .fill {height:100%%; border-radius:99px; background:var(--muted); opacity:.55;}
 .bar-row .fill.hi {background:var(--accent); opacity:1;} .bar-row .val {text-align:right; font-variant-numeric:tabular-nums; color:var(--text);}
@@ -184,10 +180,13 @@ def bars(items, unit="%", highlight=None):
     return f'<div class="ui-card">{rows}</div>'
 
 
-def quotes(event):
-    """Small table of the supplier quotes on an event."""
-    rows = "".join(f'<tr><td>{esc(q["supplier_id"])}</td><td class="r">Rs {q["unit_price"]:,.0f}</td>'
-                   f'<td class="r">{esc(q["delivery_days"])} d</td><td>{"Expedited" if q.get("expedited") else "Standard"}</td></tr>'
-                   for q in event.get("quotes", []))
-    return ('<table class="ui-table compact" style="margin-top:12px;font-size:.82rem"><thead><tr><th>Quote from</th><th class="r">Unit price</th>'
-            f'<th class="r">Delivery</th><th>Type</th></tr></thead><tbody>{rows}</tbody></table>')
+def intro(what, steps=None, legend=None):
+    """A short 'what is this page' card at the top of a page. steps: list of strings. legend: list of (kind, text)."""
+    body = f'<div style="font-size:1rem;line-height:1.6">{esc(what)}</div>'
+    if steps:
+        body += '<div style="margin-top:12px;display:grid;gap:8px">' + "".join(
+            f'<div class="step"><span class="n">{i}</span><span style="color:var(--text)">{esc(t)}</span></div>' for i, t in enumerate(steps, 1)) + "</div>"
+    if legend:
+        body += '<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 18px">' + "".join(
+            f'<span>{pill(k[1], k[0])} <span style="color:var(--muted);font-size:.85rem">{esc(t)}</span></span>' for k, t in legend) + "</div>"
+    st.markdown(f'<div class="ui-card" style="margin-bottom:18px">{body}</div>', unsafe_allow_html=True)
