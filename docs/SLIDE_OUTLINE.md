@@ -66,7 +66,7 @@ These are small samples, so we show them as a first test, not as proof."
 Left, "30 simulated runs": desk fill rate 97.3% against 95.1% for phone and email, better in 27 of 30 runs. Waste 2.1% against 2.5%.
 Right, "Can we forecast demand?": a small neural network had 14.4% error, a simple 7-day average 15.5%. A modest gain, on synthetic data.
 Footer: "Simulated. Assumptions on the site."
-Say: "We also simulated thirty four-week runs. Because the desk reacts the same day, fill rate was about two points higher. We tested forecasting too:
+Say: "We also simulated thirty eight-week runs. Because the desk reacts the same day, fill rate was about two points higher. We tested forecasting too:
 a neural network beat a simple average only slightly, so complexity barely paid. Both are simulations on synthetic data with assumptions we list."
 
 ## 8. ROI (0:45)
