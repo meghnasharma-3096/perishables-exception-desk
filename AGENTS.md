@@ -18,8 +18,8 @@ Before writing **any** code for a module, run `python check.py start <module>`.
 | Role | May edit |
 |---|---|
 | C1 | `core/`, `agent/`, `baseline/`, `score/`, `desk/`, `data/cases/`, `dashboard/`, `docs/` (including `docs/demo_script.md`) |
-| C2 | `routine/`, `heldback/`, `extras/c2/`, `docs/failure_analysis.md`, `prompts/C2.md` |
-| C3 | `screen/` (including `screen/pages/`), `prompts/C3.md` |
+| C2 | `kits/m8/out/`, `extras/c2/`, `prompts/C2.md` |
+| C3 | `screen/pages/`, `prompts/C3.md` |
 
 Protected (only C1, with Meghna's approval): `check.py`, `tests/`, `contracts/`, `policy/`,
 `data/reference.json`, `data/samples/`, `CONTRACTS.md`, `AGENTS.md`.
@@ -39,8 +39,8 @@ If a test or rule seems wrong, stop and tell Meghna. Do not edit it.
 - Save the prompts you use in `prompts/<your role>.md`; the report needs them.
 
 ## 6. Held-back cases
-They test the agent fairly. Only C2 writes them, and only W sees them before Thursday 6 pm.
-C1 and C1's tools must not create, open or guess them earlier.
+They test the agent fairly. Only C2 writes them (with an AI tool, using `kits/m8`), and sends them to Meghna directly. Nobody pushes them
+before Meghna asks. The agent was never tuned on them, and C1's tools must not create or guess them.
 
 ## 7. Finish
 Run `python check.py done <module>`. Only `PASS` means done. Then commit your own files to your branch and open a pull request.

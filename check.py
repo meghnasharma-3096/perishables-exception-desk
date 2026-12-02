@@ -3,6 +3,7 @@
   python check.py start M6   may I start coding M6?
   python check.py done M6    is M6 finished?
   python check.py status     what is ready?
+  python check.py setup      is my computer set up correctly? (Python, Git, packages)
 """
 import subprocess
 import sys
@@ -84,7 +85,42 @@ def changed_protected():
     return diff.stdout.split()
 
 
+def setup_check():
+    """Plain checks with a one-line fix for each problem."""
+    import importlib.util
+    results = []
+
+    def add(ok, label, fix):
+        results.append(ok)
+        print(("OK   " if ok else "FAIL ") + label + ("" if ok else f"\n       Fix: {fix}"))
+
+    add(sys.version_info >= (3, 10), f"Python {sys.version_info.major}.{sys.version_info.minor} (need 3.10 or newer)",
+        "install Python 3.10+ from python.org, tick 'Add to PATH', then reopen the terminal")
+    version = git("--version")
+    add(version.returncode == 0, "Git is installed", "install Git from git-scm.com, then reopen the terminal")
+    if version.returncode == 0:
+        name, email = git("config", "user.name").stdout.strip(), git("config", "user.email").stdout.strip()
+        add(bool(name and email), "Git knows your name and email",
+            'run: git config --global user.name "Your Name"  and  git config --global user.email "you@example.com"')
+        add(git("rev-parse", "--is-inside-work-tree").returncode == 0, "This folder is the project repo (not a download)",
+            "use: git clone https://github.com/meghnasharma-3096/perishables-exception-desk")
+        branch = git("branch", "--show-current").stdout.strip()
+        add(branch not in ("main", "master", ""), f"You are on your own branch ({branch or 'none'}), not main",
+            "run: git checkout -b c2   (C3 uses c3)")
+        remote = git("remote", "get-url", "origin")
+        add(remote.returncode == 0 and "perishables-exception-desk" in remote.stdout, "The remote points at the project repo",
+            "ask Meghna")
+    for package in ("streamlit", "anthropic"):
+        add(importlib.util.find_spec(package) is not None, f"Package {package} is installed",
+            f"run: python -m pip install {package}   (or: py -m pip install {package})")
+    add((ROOT / "policy" / "POLICY.md").is_file(), "Project files are present", "run: git pull origin main")
+    print("\nALL GOOD." if all(results) else "\nFix the FAIL lines above, run this again, and send Meghna a screenshot if it still fails.")
+    return 0 if all(results) else 1
+
+
 def main(argv):
+    if len(argv) == 2 and argv[1] == "setup":
+        return setup_check()
     if len(argv) == 2 and argv[1] == "status":
         for mid, info in MODULES.items():
             state = "ready" if not problems(mid, must_be_committed=True) else "not ready"

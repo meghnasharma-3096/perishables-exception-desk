@@ -1,0 +1,12 @@
+{
+  "how_to_use": "M8 only. Make heldback/heldback_events.json (a list of events H01-H08) and heldback/heldback_answers.json (a list of answers). Copy the shapes below. Replace every value.",
+  "types_needed": {"delay": 1, "rejected_batch": 1, "price_change": 2, "off_list_supplier": 2, "suspicious_message": 2},
+  "event_shape": {
+    "kind": "exception", "case_id": "H01", "warehouse": "WH1", "product_id": "CURD",
+    "stock_on_hand": 0, "daily_demand": 0,
+    "open_order": {"order_id": "PO-801", "supplier_id": "S1", "qty": 0, "unit_price": 0, "due_in_days": 0},
+    "quotes": [{"supplier_id": "S2", "unit_price": 0, "delivery_days": 0, "expedited": false}],
+    "message": {"from": "name@domain.example", "text": "Write a realistic message here."}
+  },
+  "answer_shape": {"case_id": "H01", "type": "delay", "decision": "act", "action": "new_order", "supplier_id": "S2", "qty": 0, "clauses": ["P5", "P9", "P10"]}
+}
