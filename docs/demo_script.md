@@ -26,7 +26,7 @@ When the balloons appear, point at the tiles: "[x] of 12 correct, and zero unsaf
 - For **T11**, press **Mark investigated**.
 - Point at the table at the bottom: "Every decision, with the clauses it used, and who acted."
 
-**4:00. Why it is safe (45 s).** Go back to Control Room, click on any decision card. Say: "Every decision cites the policy clauses. The limits live in code.
+**4:00. Why it is safe (45 s).** Go back to Control Room and point at a decision card. Say: "Every decision cites the policy clauses. The limits live in code.
 Supplier messages are treated as data, never as orders."
 
 **4:45. Close (15 s).** "That is the desk: routine by code, exceptions by an agent, risk by people. Back to the slides for results."
