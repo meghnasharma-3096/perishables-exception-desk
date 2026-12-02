@@ -8,10 +8,10 @@ import streamlit as st
 
 TOKENS = {
     "light": dict(bg="#f5f6f8", surface="#ffffff", soft="#f0f2f5", line="#e4e7ec", text="#101828", muted="#667085",
-                  accent="#1d4ed8", btn="#111827", btn_fg="#ffffff", accent_soft="#e8effd", act="#067647", ask="#b54708", flag="#c0262d",
+                  accent="#1d4ed8", btn="#1d4ed8", btn_fg="#ffffff", accent_soft="#e8effd", act="#067647", ask="#b54708", flag="#c0262d",
                   act_bg="#e8f7ef", ask_bg="#fff4e0", flag_bg="#fdecec", shadow="0 1px 2px rgba(16,24,40,.06)"),
     "dark": dict(bg="#0c0e13", surface="#14171e", soft="#1a1e27", line="#262b36", text="#eceef3", muted="#8c94a6",
-                 accent="#8ab4ff", btn="#f1f5f9", btn_fg="#0b0e14", accent_soft="#14233f", act="#4ade9d", ask="#fbbf24", flag="#ff7b86",
+                 accent="#8ab4ff", btn="#8ab4ff", btn_fg="#0b1220", accent_soft="#14233f", act="#4ade9d", ask="#fbbf24", flag="#ff7b86",
                  act_bg="#10281e", ask_bg="#2b2210", flag_bg="#2d1417", shadow="none"),
 }
 
@@ -50,6 +50,16 @@ h2, h3 {font-weight:600 !important; letter-spacing:-.01em;}
 [data-testid="stPageLink"] a::after {content:"→"; color:var(--accent); font-weight:700; font-size:1.05rem;}
 [data-testid="stPageLink"], [data-testid="stPageLink"] > div, [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) {width:100%% !important; margin-top:6px;}
 .stApp button[data-testid^="stBaseButton"]:hover:not(:disabled) {filter:brightness(1.15);}
+.stApp button[data-testid^="stBaseButton"] {min-height:46px; border-radius:12px !important; font-size:.98rem; letter-spacing:.01em;
+  transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;}
+.stApp button[data-testid="stBaseButton-primary"] {box-shadow:0 4px 12px -2px rgba(29,78,216,.45);}
+.stApp button[data-testid="stBaseButton-secondary"] {border:1.5px solid var(--line) !important;}
+.stApp button[data-testid^="stBaseButton"]:hover:not(:disabled) {transform:translateY(-1px); filter:none;}
+.stApp button[data-testid="stBaseButton-secondary"]:hover:not(:disabled) {border-color:var(--accent) !important;}
+.stApp button[data-testid="stBaseButton-primary"]:hover:not(:disabled) {box-shadow:0 8px 18px -4px rgba(29,78,216,.55);}
+.stApp button[data-testid^="stBaseButton"]:active:not(:disabled) {transform:translateY(0);}
+.stApp button[data-testid^="stBaseButton"]:disabled {box-shadow:none !important; transform:none;}
+
 .stApp button[data-testid^="stBaseButton"]:disabled {background:var(--soft) !important; border-color:var(--line) !important; cursor:not-allowed; opacity:1 !important;}
 .stApp button[data-testid^="stBaseButton"]:disabled, .stApp button[data-testid^="stBaseButton"]:disabled * {color:var(--muted) !important;}
 /* inputs */

@@ -92,24 +92,28 @@ def control_room():
     def stop(): run["status"] = "stopped"
 
     status = run["status"]
-    if status in ("idle", "stopped", "finished"):
-        cols = st.columns([1, 3])
-        label = "Run the AI now (live)" if live else ("Start again" if status != "idle" else "Start the demo")
-        cols[0].button(label, type="primary", use_container_width=True, on_click=start_fresh)
-    elif status == "running":
-        cols = st.columns([1, 1, 2])
-        cols[0].button("Pause", type="primary", use_container_width=True, on_click=pause)
-        cols[1].button("Stop", use_container_width=True, on_click=stop)
-    else:
-        cols = st.columns([1, 1, 1, 1])
-        cols[0].button("Continue", type="primary", use_container_width=True, on_click=resume)
-        cols[1].button("Stop", use_container_width=True, on_click=stop)
-        cols[2].button("Restart", use_container_width=True, on_click=start_fresh)
     note = {"idle": "Nothing is running yet.", "running": f"Running: message {min(run['i'] + 1, len(events))} of {len(events)}. Pause or Stop whenever you like.",
             "paused": f"Paused after {run['i']} of {len(events)} messages. Press Continue to carry on from here, or Restart to begin again.",
             "stopped": f"Stopped after {run['i']} of {len(events)} messages. The results so far stay on screen. Press Start again for a fresh run.",
             "finished": f"Finished. All {len(events)} messages are handled. Press Start again to watch it once more."}[status]
-    st.markdown(f'<div class="note" style="margin:6px 0 14px">{ui.esc(note)}</div>', unsafe_allow_html=True)
+    # Same layout in every state (4 slots), so Streamlit overwrites buttons in place and no stale copy is left behind.
+    cols = st.columns(4)
+    main_label, main_cb = {"idle": ("▶  Start the demo", start_fresh), "running": ("❚❚  Pause", pause), "paused": ("▶  Continue", resume),
+                           "stopped": ("↻  Start again", start_fresh), "finished": ("↻  Start again", start_fresh)}[status]
+    if live and status == "idle":
+        main_label = "▶  Run the AI now (live)"
+    cols[0].button(main_label, type="primary", use_container_width=True, on_click=main_cb, key="cr_main")
+    if status in ("running", "paused"):
+        cols[1].button("■  Stop", use_container_width=True, on_click=stop, key="cr_stop")
+    else:
+        cols[1].empty()
+    if status == "paused":
+        cols[2].button("↻  Restart", use_container_width=True, on_click=start_fresh, key="cr_restart")
+    else:
+        cols[2].empty()
+    cols[3].empty()
+    if True:
+        st.markdown(f'<div class="note" style="margin:6px 0 14px">{ui.esc(note)}</div>', unsafe_allow_html=True)
     kpis, row, lane_row = st.empty(), st.empty(), st.empty()
 
     def paint(done, shown_event=None, shown_decision=None, thinking=False):
