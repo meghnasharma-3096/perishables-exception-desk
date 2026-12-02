@@ -39,8 +39,7 @@ If a test or rule seems wrong, stop and tell Meghna. Do not edit it.
 - Save the prompts you use in `prompts/<your role>.md`; the report needs them.
 
 ## 6. Held-back cases
-They test the agent fairly. Only C2 writes them (with an AI tool, using `kits/m8`), and sends them to Meghna directly. Nobody pushes them
-before Meghna asks. The agent was never tuned on them, and C1's tools must not create or guess them.
+They test the agent fairly. Only C2 writes them (with an AI tool, using `kits/m8`), and saves them to branch `c2` with `python check.py finish c2`. Meghna never merges that branch; she runs `python check.py collect`. The agent was never tuned on them, and C1's tools must not create or guess them.
 
 ## 7. Finish
 Run `python check.py done <module>`. Only `PASS` means done. Then commit your own files to your branch and open a pull request.
