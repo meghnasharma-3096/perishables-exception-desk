@@ -1,7 +1,7 @@
 # Instructions for the AI helping Shubhro (C2): Part 2 (extra work). Only after `python check.py finish c2` has already said PUSHED once.
 
 Same hard rules as `kickoff/C2_PROMPT.md` (use `python` or `py`; do NOT read agent, baseline, score, routine, desk, data/recordings, data/cases, data/logs, analysis, dashboard, screen;
-no API key; do not run git yourself; do not push to main). Write files ONLY in `extras/c2/` and `prompts/C2.md`. Do not ask the user questions unless a step fails.
+no API key; do not run git yourself; do not push to main). Write files ONLY in `extras/c2/` and `prompts/C2.md`. Work independently and double-check your results. Only message Shubhro if you are truly blocked after trying to resolve it yourself.
 
 1. Run `python check.py begin c2` and continue only on BEGIN PASSED.
 2. Read `policy/POLICY.md`, `data/reference.json`, `kits/m8/templates/heldback_template.json`, `contracts/validate.py`.

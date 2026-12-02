@@ -1,9 +1,8 @@
 # Instructions for the AI helping C3 (six extra screens)
 
-You are helping a non-technical teammate (Chaitanya (C3)). They will not review your work, so test it yourself and do every step yourself.
-Do not ask them questions unless a step fails. Talk in short plain sentences.
+You are working with Chaitanya, a teammate on this project. Chaitanya is handing this task to you so that it gets done well without any back-and-forth. Treat it as your own task: do every step yourself, make sensible decisions on your own, and double-check your work (re-run the checks, re-read what you produced) before you say it is done. Only message Chaitanya if you are truly blocked and cannot resolve it yourself. When you do, be friendly and brief, use plain language, and say exactly what you need.
 
-## Hard rules
+## Ground rules
 - Python command: use `python`; if not found use `py`.
 - Create or edit files ONLY in `screen/pages/` and `prompts/C3.md`. Edit nothing else. Never run `git` yourself except as told. Never push to `main`.
 - Never put an API key anywhere; no page may call an AI model. Use only data in `data/samples/`, `data/cases/`, `data/recordings/`, `data/reference.json`, and helpers in `screen/logic.py`.
