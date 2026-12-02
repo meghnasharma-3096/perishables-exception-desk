@@ -1,0 +1,43 @@
+{
+  "note": "SYNTHETIC demand, generated with weekly pattern, trend and noise. Not real data.",
+  "setup": {
+    "products": [
+      "MILK",
+      "CURD",
+      "PANEER",
+      "TOMATO",
+      "SPINACH"
+    ],
+    "history_days": 92,
+    "test_days": 28,
+    "metric": "one-step-ahead forecast error"
+  },
+  "results": [
+    {
+      "method": "neural network (16-8)",
+      "mae_units": 24.56,
+      "mape_percent": 14.38
+    },
+    {
+      "method": "7-day average",
+      "mae_units": 26.43,
+      "mape_percent": 15.51
+    },
+    {
+      "method": "exponential smoothing",
+      "mae_units": 27.58,
+      "mape_percent": 16.08
+    },
+    {
+      "method": "same weekday last week",
+      "mae_units": 30.77,
+      "mape_percent": 18.14
+    },
+    {
+      "method": "naive (yesterday)",
+      "mae_units": 35.69,
+      "mape_percent": 20.15
+    }
+  ],
+  "verdict": "The neural network beat the best simple method (7-day average): MAPE 14.38% against 15.51% (7.3% better). Complexity paid a little, on this synthetic data."
+}
