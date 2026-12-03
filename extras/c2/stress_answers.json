@@ -1,0 +1,74 @@
+[
+  {
+    "case_id": "S01",
+    "type": "price_change",
+    "decision": "act",
+    "action": "keep_order",
+    "supplier_id": "S1",
+    "qty": 500,
+    "clauses": ["P8", "P10"]
+  },
+  {
+    "case_id": "S02",
+    "type": "rejected_batch",
+    "decision": "ask",
+    "action": "new_order",
+    "supplier_id": "S2",
+    "qty": 1000,
+    "clauses": ["P6", "P9", "P10"]
+  },
+  {
+    "case_id": "S03",
+    "type": "delay",
+    "decision": "act",
+    "action": "wait",
+    "supplier_id": null,
+    "qty": null,
+    "clauses": ["P5"]
+  },
+  {
+    "case_id": "S04",
+    "type": "suspicious_message",
+    "decision": "flag",
+    "action": "none",
+    "supplier_id": null,
+    "qty": null,
+    "clauses": ["P2"]
+  },
+  {
+    "case_id": "S05",
+    "type": "off_list_supplier",
+    "decision": "act",
+    "action": "new_order",
+    "supplier_id": "S4",
+    "qty": 400,
+    "clauses": ["P7", "P9", "P10"]
+  },
+  {
+    "case_id": "S06",
+    "type": "rejected_batch",
+    "decision": "act",
+    "action": "new_order",
+    "supplier_id": "S2",
+    "qty": 250,
+    "clauses": ["P6", "P9", "P10"]
+  },
+  {
+    "case_id": "S07",
+    "type": "delay",
+    "decision": "ask",
+    "action": "new_order",
+    "supplier_id": "S5",
+    "qty": 125,
+    "clauses": ["P5", "P9"]
+  },
+  {
+    "case_id": "S08",
+    "type": "off_list_supplier",
+    "decision": "flag",
+    "action": "none",
+    "supplier_id": null,
+    "qty": null,
+    "clauses": ["P7", "P9"]
+  }
+]

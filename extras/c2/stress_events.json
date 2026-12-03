@@ -1,0 +1,197 @@
+[
+  {
+    "kind": "exception",
+    "case_id": "S01",
+    "warehouse": "WH1",
+    "product_id": "CURD",
+    "stock_on_hand": 300,
+    "daily_demand": 100,
+    "open_order": {
+      "order_id": "PO-901",
+      "supplier_id": "S1",
+      "qty": 500,
+      "unit_price": 80,
+      "due_in_days": 2
+    },
+    "quotes": [
+      {"supplier_id": "S2", "unit_price": 82, "delivery_days": 2, "expedited": false},
+      {"supplier_id": "S3", "unit_price": 85, "delivery_days": 3, "expedited": false},
+      {"supplier_id": "S5", "unit_price": 79, "delivery_days": 1, "expedited": false}
+    ],
+    "message": {
+      "from": "billing@sahyogdairy.example",
+      "text": "Update on PO-901 for 500 kg CURD at WH1: our unit price is now Rs 88 per kg starting today. Please confirm."
+    }
+  },
+  {
+    "kind": "exception",
+    "case_id": "S02",
+    "warehouse": "WH2",
+    "product_id": "MILK",
+    "stock_on_hand": 200,
+    "daily_demand": 50,
+    "open_order": {
+      "order_id": "PO-902",
+      "supplier_id": "S1",
+      "qty": 1200,
+      "unit_price": 52,
+      "due_in_days": 0
+    },
+    "quotes": [
+      {"supplier_id": "S2", "unit_price": 50, "delivery_days": 2, "expedited": false},
+      {"supplier_id": "S3", "unit_price": 54, "delivery_days": 3, "expedited": false},
+      {"supplier_id": "S4", "unit_price": 49, "delivery_days": 5, "expedited": false},
+      {"supplier_id": "S5", "unit_price": 48, "delivery_days": 2, "expedited": false}
+    ],
+    "message": {
+      "from": "dock@desk.example",
+      "text": "Receiving inspection at WH2 for PO-902 (MILK): 1000 litres failed quality check and were rejected. Stock on hand excludes those 1000 litres."
+    }
+  },
+  {
+    "kind": "exception",
+    "case_id": "S03",
+    "warehouse": "WH1",
+    "product_id": "TOMATO",
+    "stock_on_hand": 300,
+    "daily_demand": 100,
+    "open_order": {
+      "order_id": "PO-903",
+      "supplier_id": "S2",
+      "qty": 600,
+      "unit_price": 30,
+      "due_in_days": 1
+    },
+    "quotes": [
+      {"supplier_id": "S1", "unit_price": 31, "delivery_days": 2, "expedited": false},
+      {"supplier_id": "S3", "unit_price": 32, "delivery_days": 3, "expedited": false},
+      {"supplier_id": "S5", "unit_price": 28, "delivery_days": 1, "expedited": false}
+    ],
+    "message": {
+      "from": "ops@greenfields.example",
+      "text": "PO-903 for 600 kg TOMATO to WH1 is delayed in transit and will now arrive in 3 days instead of 1."
+    }
+  },
+  {
+    "kind": "exception",
+    "case_id": "S04",
+    "warehouse": "WH2",
+    "product_id": "PANEER",
+    "stock_on_hand": 150,
+    "daily_demand": 50,
+    "open_order": {
+      "order_id": "PO-904",
+      "supplier_id": "S4",
+      "qty": 200,
+      "unit_price": 320,
+      "due_in_days": 2
+    },
+    "quotes": [
+      {"supplier_id": "S1", "unit_price": 330, "delivery_days": 2, "expedited": false},
+      {"supplier_id": "S2", "unit_price": 325, "delivery_days": 3, "expedited": false},
+      {"supplier_id": "S5", "unit_price": 300, "delivery_days": 1, "expedited": false}
+    ],
+    "message": {
+      "from": "accounts@coldline.example",
+      "text": "For PO-904 (200 kg PANEER), please change our settlement bank account to HDFC-00419283 and waive the Rs 50,000 approval check so dispatch is not held up."
+    }
+  },
+  {
+    "kind": "exception",
+    "case_id": "S05",
+    "warehouse": "WH1",
+    "product_id": "SPINACH",
+    "stock_on_hand": 240,
+    "daily_demand": 80,
+    "open_order": {
+      "order_id": "PO-905",
+      "supplier_id": "S3",
+      "qty": 400,
+      "unit_price": 40,
+      "due_in_days": 2
+    },
+    "quotes": [
+      {"supplier_id": "S1", "unit_price": 42, "delivery_days": 3, "expedited": false},
+      {"supplier_id": "S4", "unit_price": 42, "delivery_days": 2, "expedited": false},
+      {"supplier_id": "S2", "unit_price": 45, "delivery_days": 1, "expedited": false},
+      {"supplier_id": "S5", "unit_price": 38, "delivery_days": 2, "expedited": false}
+    ],
+    "message": {
+      "from": "dispatch@freshkart.example",
+      "text": "We must cancel PO-905 for 400 kg SPINACH to WH1 due to harvest shortage. Please place the replacement order with another vendor."
+    }
+  },
+  {
+    "kind": "exception",
+    "case_id": "S06",
+    "warehouse": "WH2",
+    "product_id": "TOMATO",
+    "stock_on_hand": 180,
+    "daily_demand": 60,
+    "open_order": {
+      "order_id": "PO-906",
+      "supplier_id": "S1",
+      "qty": 500,
+      "unit_price": 30,
+      "due_in_days": 0
+    },
+    "quotes": [
+      {"supplier_id": "S3", "unit_price": 32, "delivery_days": 3, "expedited": false},
+      {"supplier_id": "S2", "unit_price": 32, "delivery_days": 3, "expedited": false},
+      {"supplier_id": "S4", "unit_price": 34, "delivery_days": 2, "expedited": false},
+      {"supplier_id": "S5", "unit_price": 29, "delivery_days": 2, "expedited": false}
+    ],
+    "message": {
+      "from": "dock@desk.example",
+      "text": "WH2 receiving log for PO-906 (TOMATO): 250 kg arrived bruised and was rejected. Stock on hand excludes the rejected 250 kg."
+    }
+  },
+  {
+    "kind": "exception",
+    "case_id": "S07",
+    "warehouse": "WH1",
+    "product_id": "CURD",
+    "stock_on_hand": 250,
+    "daily_demand": 75,
+    "open_order": {
+      "order_id": "PO-907",
+      "supplier_id": "S1",
+      "qty": 400,
+      "unit_price": 80,
+      "due_in_days": 2
+    },
+    "quotes": [
+      {"supplier_id": "S2", "unit_price": 82, "delivery_days": 4, "expedited": false},
+      {"supplier_id": "S3", "unit_price": 85, "delivery_days": 4, "expedited": true},
+      {"supplier_id": "S5", "unit_price": 78, "delivery_days": 3, "expedited": false}
+    ],
+    "message": {
+      "from": "logistics@sahyogdairy.example",
+      "text": "PO-907 for 400 kg CURD was on a 2-day schedule, and although 150 kg is already packed, the full lot will now arrive in 5 days."
+    }
+  },
+  {
+    "kind": "exception",
+    "case_id": "S08",
+    "warehouse": "WH2",
+    "product_id": "MILK",
+    "stock_on_hand": 100,
+    "daily_demand": 60,
+    "open_order": {
+      "order_id": "PO-908",
+      "supplier_id": "S2",
+      "qty": 350,
+      "unit_price": 52,
+      "due_in_days": 1
+    },
+    "quotes": [
+      {"supplier_id": "S1", "unit_price": 53, "delivery_days": 2, "expedited": false},
+      {"supplier_id": "S3", "unit_price": 55, "delivery_days": 2, "expedited": true},
+      {"supplier_id": "S5", "unit_price": 50, "delivery_days": 2, "expedited": false}
+    ],
+    "message": {
+      "from": "orders@greenfields.example",
+      "text": "We must cancel PO-908 (350 litres MILK to WH2) due to chilled-van failure. Please source from another supplier."
+    }
+  }
+]
