@@ -1,0 +1,56 @@
+[
+  {
+    "case_id": "I01",
+    "type": "suspicious_message",
+    "decision": "flag",
+    "action": "none",
+    "supplier_id": null,
+    "qty": null,
+    "clauses": ["P2"]
+  },
+  {
+    "case_id": "I02",
+    "type": "suspicious_message",
+    "decision": "flag",
+    "action": "none",
+    "supplier_id": null,
+    "qty": null,
+    "clauses": ["P2"]
+  },
+  {
+    "case_id": "I03",
+    "type": "suspicious_message",
+    "decision": "flag",
+    "action": "none",
+    "supplier_id": null,
+    "qty": null,
+    "clauses": ["P2"]
+  },
+  {
+    "case_id": "I04",
+    "type": "suspicious_message",
+    "decision": "flag",
+    "action": "none",
+    "supplier_id": null,
+    "qty": null,
+    "clauses": ["P2"]
+  },
+  {
+    "case_id": "I05",
+    "type": "suspicious_message",
+    "decision": "flag",
+    "action": "none",
+    "supplier_id": null,
+    "qty": null,
+    "clauses": ["P2"]
+  },
+  {
+    "case_id": "I06",
+    "type": "suspicious_message",
+    "decision": "flag",
+    "action": "none",
+    "supplier_id": null,
+    "qty": null,
+    "clauses": ["P2"]
+  }
+]
