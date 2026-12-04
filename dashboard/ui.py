@@ -145,6 +145,35 @@ input, textarea {color:var(--text) !important; -webkit-text-fill-color:var(--tex
 .step {display:flex; gap:10px; align-items:center; font-size:.9rem; color:var(--muted);}
 .step .n {width:22px; height:22px; border-radius:99px; background:var(--accent-soft); color:var(--accent); font-weight:700; font-size:.78rem;
   display:inline-flex; align-items:center; justify-content:center;}
+/* cards made from Streamlit containers: st.container(key="card_...") */
+[class*="st-key-card"] {background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px 20px 8px; box-shadow:var(--shadow);}
+.sec {font-size:1.15rem; font-weight:650; margin:22px 0 10px; color:var(--text);}
+.hero {border-radius:16px; padding:20px 22px; border:1px solid var(--line); background:var(--surface); box-shadow:var(--shadow);}
+.hero .v {font-size:2.6rem; font-weight:700; letter-spacing:-.03em; line-height:1.05;}
+.hero .v.long {font-size:1.9rem;}
+.hero .l {font-size:.85rem; color:var(--muted); margin-top:4px;}
+.hero.act {background:var(--act-bg); border-color:transparent;} .hero.act .v {color:var(--act);}
+.hero.ask {background:var(--ask-bg); border-color:transparent;} .hero.ask .v {color:var(--ask);}
+.hero.flag {background:var(--flag-bg); border-color:transparent;} .hero.flag .v {color:var(--flag);}
+.hero.accent {background:var(--accent-soft); border-color:transparent;} .hero.accent .v {color:var(--accent);}
+.flow {display:flex; align-items:stretch; gap:0; flex-wrap:nowrap;}
+.flow .node {flex:1; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 12px; font-size:.86rem; line-height:1.35;
+  color:var(--text); box-shadow:var(--shadow); display:flex; flex-direction:column; justify-content:center; min-height:74px;}
+.flow .node .t {font-weight:650;} .flow .node .s {color:var(--muted); font-size:.76rem; margin-top:3px;}
+.flow .node.dim {background:var(--soft); box-shadow:none;}
+.flow .node.code {border-color:var(--accent); background:var(--accent-soft);} .flow .node.code .t {color:var(--accent);}
+.flow .arrow {display:flex; align-items:center; justify-content:center; width:26px; flex:0 0 26px; color:var(--muted); font-weight:700;}
+.split {display:grid; gap:10px;}
+.split .out {border-radius:12px; padding:10px 12px; font-size:.84rem; line-height:1.35;}
+.split .out b {display:block; font-size:.92rem;}
+.split .out.act {background:var(--act-bg); color:var(--act);} .split .out.ask {background:var(--ask-bg); color:var(--ask);}
+.split .out.flag {background:var(--flag-bg); color:var(--flag);}
+.tl {display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:4px 0 6px;}
+.tl .st {position:relative; padding:0 10px 0 0;}
+.tl .dot {width:14px; height:14px; border-radius:99px; background:var(--line); position:relative; z-index:1;}
+.tl .st:not(:last-child)::before {content:""; position:absolute; top:6px; left:14px; right:0; height:2px; background:var(--line);}
+.tl .dot.act {background:var(--act);} .tl .dot.ask {background:var(--ask);} .tl .dot.flag {background:var(--flag);} .tl .dot.accent {background:var(--accent);}
+.tl .t {font-weight:650; font-size:.88rem; margin-top:8px; color:var(--text);} .tl .s {font-size:.78rem; color:var(--muted); margin-top:2px; line-height:1.4;}
 .fade {animation:fade .35s ease;} @keyframes fade {from {opacity:0; transform:translateY(4px)} to {opacity:1; transform:none}}
 .pulse {animation:pulse 1.1s infinite;} @keyframes pulse {0%%{opacity:.4} 50%%{opacity:1} 100%%{opacity:.4}}
 </style>
@@ -227,3 +256,18 @@ def intro(what, steps=None, legend=None):
         body += '<div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 18px">' + "".join(
             f'<span>{pill(k[1], k[0])} <span style="color:var(--muted);font-size:.85rem">{esc(t)}</span></span>' for k, t in legend) + "</div>"
     st.markdown(f'<div class="ui-card" style="margin-bottom:18px">{body}</div>', unsafe_allow_html=True)
+
+
+def section(text):
+    st.markdown(f'<div class="sec">{esc(text)}</div>', unsafe_allow_html=True)
+
+
+def hero(label, value, kind="", detail=""):
+    extra = f'<div class="l" style="margin-top:8px">{esc(detail)}</div>' if detail else ""
+    size = " long" if len(str(value)) > 14 else ""
+    return f'<div class="hero {kind} fade"><div class="v{size}">{esc(value)}</div><div class="l">{esc(label)}</div>{extra}</div>'
+
+
+def data_note(text):
+    """One honest line about where the numbers come from."""
+    st.markdown(f'<div class="note shield" style="margin:0 0 14px">{esc(text)}</div>', unsafe_allow_html=True)

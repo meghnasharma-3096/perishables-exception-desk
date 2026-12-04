@@ -11,13 +11,14 @@ RUPEES_PER_DOLLAR = 85
 
 ui.page_setup()
 ui.title("Cost and speed", "What each AI decision costs, in rupees.")
-st.markdown('<div class="note warn">Sample data, not results. These are recorded practice cases with made-up data.</div>', unsafe_allow_html=True)
+ui.intro("Every time the AI reads a message it uses tokens (small pieces of text), and the model provider charges per token. "
+         "We logged the tokens for each of the 12 practice decisions and turned them into rupees.",
+         steps=["Read the headline cost per case.", "See which cases cost most, and why: longer messages and more suppliers to compare."])
 
 reference = json.loads((ROOT / "data/reference.json").read_text(encoding="utf-8"))
 prices = reference["model_prices_usd_per_mtok"]
 rows_in = [d for d in logic.load_decisions(ROOT / "data/recordings/practice_run.jsonl") if d.get("input_tokens") is not None]
-
-st.caption(f"Prices are in US dollars per million tokens. We convert at Rs {RUPEES_PER_DOLLAR} = 1 dollar.")
+ui.data_note(f"Real token counts from the logged practice run (synthetic business). Prices are the provider's US dollar list prices, converted at Rs {RUPEES_PER_DOLLAR} = 1 dollar.")
 
 if not rows_in:
     st.info("No recorded AI decisions with token counts were found yet.")
@@ -32,15 +33,19 @@ else:
         rows.append([d["case_id"], d.get("model", "unknown"), f"{t_in:,}", f"{t_out:,}", f"Rs {cost:.3f}" if cost is not None else "No price listed"])
     total = sum(costs)
     avg = total / len(costs) if costs else 0
-    st.markdown(ui.grid([ui.kpi("Cases", len(rows)), ui.kpi("Total cost", f"Rs {total:.2f}"),
-                         ui.kpi("Average per case", f"Rs {avg:.3f}"),
-                         ui.kpi("Tokens used", f"{sum(d.get('input_tokens', 0) + d.get('output_tokens', 0) for d in rows_in):,}")], 4),
-                unsafe_allow_html=True)
-    st.markdown(ui.table(["Case", "Model", "Input tokens", "Output tokens", "Cost"], rows, right=(2, 3, 4)), unsafe_allow_html=True)
+    tokens = sum(d.get("input_tokens", 0) + d.get("output_tokens", 0) for d in rows_in)
+    st.markdown(ui.grid([ui.hero("Average cost per case", f"{avg * 100:.0f} paise", "act", f"Rs {avg:.3f} on {rows_in[0].get('model', 'the model')}"),
+                         ui.kpi("All 12 cases", f"Rs {total:.2f}"),
+                         ui.kpi("At 200 cases a month", f"Rs {avg * 200:,.0f}", detail="the volume used on the ROI page"),
+                         ui.kpi("Tokens used", f"{tokens:,}")], 4), unsafe_allow_html=True)
 
-    st.markdown('<div style="font-size:1.15rem;font-weight:650;margin:20px 0 10px">Cost per case</div>', unsafe_allow_html=True)
+    ui.section("Cost per case")
     pairs = [(r[0], c * 100) for r, c in zip(rows, costs)] if len(costs) == len(rows) else []
     if pairs:
         top = max(pairs, key=lambda x: x[1])[0]
-        st.markdown(ui.bars(pairs, unit=" paise", highlight=top), unsafe_allow_html=True)
-        st.caption("Bars show paise (100 paise = Rs 1). The highlighted bar is the most expensive case.")
+        st.markdown(ui.bars(pairs, unit=" p", highlight=top), unsafe_allow_html=True)
+        st.caption("In paise (100 paise = Rs 1). The highlighted bar is the most expensive case.")
+    with st.expander("Show the token counts for every case"):
+        st.markdown(ui.table(["Case", "Model", "Input tokens", "Output tokens", "Cost"], rows, right=(2, 3, 4)), unsafe_allow_html=True)
+    st.markdown('<div class="note shield">Not included: building, hosting and monitoring the desk, and the cost of a wrong decision.</div>',
+                unsafe_allow_html=True)

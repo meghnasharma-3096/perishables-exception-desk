@@ -166,10 +166,10 @@ def message_block(event, number=None, total=None, thinking=False, answer_type=No
             f'<div><b>{event["daily_demand"]:,} {html.escape(unit)}</b>sold per day</div></div>{quotes}{status}')
 
 
-def decision_block(d, event, verdict=None):
+def decision_block(d, event, verdict=None, who="the AI's"):
     label, kind = OUTCOME[d["decision"]]
     shield = "".join(f'<div class="note shield">Safety check: {html.escape(n)}</div>' for n in d.get("guardrail_notes", []))
-    raw = (f'<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--muted);font-size:.85rem">Show the AI\'s own explanation</summary>'
+    raw = (f'<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--muted);font-size:.85rem">Show {html.escape(who)} own explanation</summary>'
            f'<p style="margin:8px 0 0;color:var(--muted);font-size:.88rem;line-height:1.5">{html.escape(d.get("reason", ""))}</p></details>') if d.get("reason") else ""
     check = ""
     if verdict is True:
