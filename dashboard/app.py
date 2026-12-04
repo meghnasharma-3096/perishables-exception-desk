@@ -19,8 +19,15 @@ from dashboard import plain, team_plan, ui
 
 # Streamlit reloads this file on every update but not the helper files it imports, so a hosted site can end up
 # running new page code against old helpers. Reloading them here keeps the two in step without a manual reboot.
-for _module in (check, ui, plain, team_plan):
-    importlib.reload(_module)
+# Streamlit may already have dropped a changed helper from sys.modules, so import it fresh in that case instead of reloading.
+def _fresh(module):
+    if sys.modules.get(module.__name__) is module:
+        return importlib.reload(module)
+    sys.modules.pop(module.__name__, None)
+    return importlib.import_module(module.__name__)
+
+
+check, ui, plain, team_plan = (_fresh(m) for m in (check, ui, plain, team_plan))
 
 from dashboard.team_plan import DUE, EXTRAS, MODULE_PLAIN, PEOPLE
 from contracts.validate import load_jsonl
