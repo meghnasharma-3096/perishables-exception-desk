@@ -25,20 +25,35 @@ html, body, .stApp, [data-testid="stApp"] {background:var(--bg) !important; colo
   font-family:Inter,"Segoe UI",system-ui,sans-serif !important;}
 [data-testid="stHeader"] {background:var(--bg) !important; border-bottom:1px solid var(--line);}
 [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stStatusWidget"] {display:none !important;}
-/* slim left navigation */
-[data-testid="stSidebar"] {min-width:236px !important; max-width:236px !important; background:var(--surface) !important; border-right:1px solid var(--line);}
+/* slim left navigation, numbered in demo order */
+[data-testid="stSidebar"] {min-width:224px !important; max-width:224px !important; background:var(--surface) !important; border-right:1px solid var(--line);}
 [data-testid="stSidebar"] > div:first-child {background:var(--surface) !important;}
-[data-testid="stSidebarHeader"], [data-testid="stSidebarCollapseButton"] {display:none !important;}
-[data-testid="stSidebarNav"]::before {content:"Exception Desk"; display:block; padding:1.1rem 1.25rem .2rem; font-weight:700; font-size:1.05rem; letter-spacing:-.01em; color:var(--text);}
-[data-testid="stSidebarNav"]::after {content:"Simulated data"; display:block; padding:.6rem 1.25rem; font-size:.72rem; color:var(--muted);}
-[data-testid="stNavSectionHeader"], [data-testid="stNavSectionHeader"] * {font-size:.68rem !important; font-weight:700 !important; letter-spacing:.09em;
-  text-transform:uppercase; color:var(--muted) !important; margin-top:.7rem;}
-[data-testid="stSidebarNavLink"] {border-radius:9px; margin:1px 10px; padding:.38rem .8rem !important;}
-[data-testid="stSidebarNavLink"] span {color:var(--text) !important; font-weight:500; font-size:.92rem;}
+[data-testid="stSidebarHeader"] {height:0 !important; min-height:0 !important; padding:0 !important; margin:0 !important;}
+[data-testid="stSidebarCollapseButton"] {display:none !important;}
+[data-testid="stSidebarUserContent"] {display:none;}
+[data-testid="stSidebarContent"] {padding:0 !important;}
+[data-testid="stSidebarNav"] {padding-top:0 !important; margin:0 !important; width:100%% !important;}
+[data-testid="stSidebarNavItems"] {counter-reset:demo; padding:0 0 .4rem !important; max-height:none !important;}
+[data-testid="stSidebarNav"]::before {content:"Exception Desk"; display:block; padding:1rem 1.2rem .1rem; font-weight:700; font-size:1rem; letter-spacing:-.01em; color:var(--text);}
+[data-testid="stSidebarNav"]::after {content:"Simulated data"; display:block; padding:.4rem 1.2rem 1rem; font-size:.7rem; color:var(--muted);}
+[data-testid="stNavSectionHeader"] {margin:.55rem 0 .1rem !important; padding:0 1.2rem !important; min-height:0 !important; pointer-events:none;}
+[data-testid="stNavSectionHeader"], [data-testid="stNavSectionHeader"] * {font-size:.64rem !important; font-weight:700 !important; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--muted) !important;}
+[data-testid="stNavSectionHeader"] [data-testid="stIconMaterial"] {display:none !important;}
+[data-testid="stSidebarNavItems"] li {margin:0 !important; padding:0 !important; width:100%%;}
+[data-testid="stSidebarNavItems"] > div {width:100%%;}
+[data-testid="stSidebarNavLinkContainer"] {width:100%% !important;}
+[data-testid="stSidebarNavLink"] [data-testid="stMarkdownContainer"] {max-width:none !important;}
+[data-testid="stSidebarNavLink"] {border-radius:8px; margin:0 8px !important; width:calc(100%% - 16px) !important; box-sizing:border-box; padding:.26rem .65rem !important; min-height:0 !important; line-height:1.25 !important; counter-increment:demo;}
+[data-testid="stSidebarNavLink"]::before {content:counter(demo); flex:0 0 auto; width:1.25rem; height:1.25rem; margin-right:.55rem; border-radius:50%%;
+  display:inline-flex; align-items:center; justify-content:center; font-size:.66rem; font-weight:700; background:var(--soft); color:var(--muted);}
+[data-testid="stSidebarNavItems"] > div:last-child [data-testid="stSidebarNavLink"]::before {content:"i"; font-style:italic; font-family:Georgia,serif;}
+[data-testid="stSidebarNavLink"] span {color:var(--text) !important; font-weight:500; font-size:.88rem;}
 [data-testid="stSidebarNavLink"]:hover {background:var(--soft) !important;}
-[data-testid="stSidebarNavLink"][aria-current="page"] {background:var(--accent-soft) !important; box-shadow:inset 3px 0 0 var(--accent);}
+[data-testid="stSidebarNavLink"][aria-current="page"] {background:var(--accent-soft) !important;}
+[data-testid="stSidebarNavLink"][aria-current="page"]::before {background:var(--accent); color:#fff;}
 [data-testid="stSidebarNavLink"][aria-current="page"] span {color:var(--accent) !important; font-weight:650;}
-[data-testid="stSidebarNavSeparator"] {display:none;}
+[data-testid="stSidebarNavSeparator"], [data-testid="stSidebarNavViewButton"] {display:none;}
 [data-testid="stMainBlockContainer"], .block-container {max-width:1080px; padding:3.4rem 1.6rem 4rem !important;}
 [data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stStatusWidget"], .stDeployButton, .viewerBadge_container__r5tak, [class*="viewerBadge"] {display:none !important;}
 .st-key-brandbar {position:fixed; top:70px; right:22px; z-index:1000002; width:auto !important;}

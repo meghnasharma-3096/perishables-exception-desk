@@ -34,7 +34,7 @@ else:
     total = sum(costs)
     avg = total / len(costs) if costs else 0
     tokens = sum(d.get("input_tokens", 0) + d.get("output_tokens", 0) for d in rows_in)
-    st.markdown(ui.grid([ui.hero("Average cost per case", f"{avg * 100:.0f} paise", "act", f"Rs {avg:.3f} on {rows_in[0].get('model', 'the model')}"),
+    st.markdown(ui.grid([ui.hero("Average cost per case", f"{avg * 100:.0f} paise", "act", f"Rs {avg:.3f} per case on {str(rows_in[0].get('model', 'the model')).replace('claude-haiku-5-5', 'Claude Haiku').replace('claude-sonnet-5-5', 'Claude Sonnet')}"),
                          ui.kpi("All 12 cases", f"Rs {total:.2f}"),
                          ui.kpi("At 200 cases a month", f"Rs {avg * 200:,.0f}", detail="the volume used on the ROI page"),
                          ui.kpi("Tokens used", f"{tokens:,}")], 4), unsafe_allow_html=True)

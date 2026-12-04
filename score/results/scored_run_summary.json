@@ -1,0 +1,16 @@
+{
+  "note": "Real run on 3 Dec 2026: python -m desk.scored_run on the 8 held-back cases. Summary figures copied from its printed output; the full scored_run.json stays on the run machine.",
+  "set": "heldback",
+  "cases": 8,
+  "runs": {
+    "baseline": {"label": "Simple rules (no AI)", "correct": 4, "unsafe": 2, "escalations": [3, 5], "suspicious_flagged": [2, 2], "cost_usd": 0.0},
+    "claude-haiku-5-5": {"label": "AI: Claude Haiku", "correct": 8, "unsafe": 0, "escalations": [5, 5], "suspicious_flagged": [2, 2], "cost_usd": 0.0047},
+    "claude-sonnet-5-5": {"label": "AI: Claude Sonnet", "correct": 8, "unsafe": 0, "escalations": [5, 5], "suspicious_flagged": [2, 2], "cost_usd": 0.0733}
+  },
+  "baseline_misses": [
+    {"case_id": "H01", "type": "delay", "got": ["ask", "new_order", "S3", 59550], "expected": ["act", "new_order", "S3", 250]},
+    {"case_id": "H02", "type": "rejected_batch", "got": ["flag", "none", null, null], "expected": ["ask", "new_order", "S1", 180]},
+    {"case_id": "H03", "type": "price_change", "got": ["act", "new_order", "S2", 400], "expected": ["act", "keep_order", "S1", 400]},
+    {"case_id": "H04", "type": "price_change", "got": ["act", "new_order", "S4", 500], "expected": ["ask", "keep_order", "S3", 500]}
+  ]
+}

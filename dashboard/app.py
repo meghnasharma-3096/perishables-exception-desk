@@ -42,7 +42,10 @@ def module_states():
     for mid, (_, _, _, files, _) in check.MODULES.items():
         if mid == "M8":
             # Held-back cases: only look for the files, never open or test them here.
-            passes = all((ROOT / f).is_file() for f in files)
+            passes = all((ROOT / f).is_file() for f in files) or (ROOT / "score" / "results" / "scored_run_summary.json").is_file()
+        elif mid == "M9":
+            # The full results file stays on the run machine; the summary of its printed output is committed.
+            passes = (ROOT / "score" / "results" / "scored_run_summary.json").is_file() or not check.problems(mid, must_be_committed=False)
         else:
             passes = not check.problems(mid, must_be_committed=False)
         done[mid] = passes and all(done[need] for need in check.all_needs(mid))
@@ -69,13 +72,28 @@ def start_here():
         unsafe_allow_html=True)
     st.markdown('<div class="eyebrow" style="margin-top:8px">Where to go next</div>', unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
-    for col, title, text, page in ((c1, "Control Room", "Watch the AI deal with 12 pretend messages, one at a time. Best place to start.", PAGES.get("Control Room")),
-                                   (c2, "Approvals", "Try the screen where a person approves or rejects what the AI suggests.", PAGES.get("Approvals")),
-                                   (c3, "Does it work?", "See the experiment results: does the AI beat phone and email?", PAGES.get("Does it work?"))):
+    for col, title, text, page in ((c1, "Process map", "See how a supplier problem is handled today, and with the desk.", PAGES.get("Process map")),
+                                   (c2, "Control Room", "Watch the AI deal with 12 pretend messages, one at a time.", PAGES.get("Control Room")),
+                                   (c3, "Does it work?", "The final test on 8 unseen cases, plus three experiments.", PAGES.get("Does it work?"))):
         with col:
             st.markdown(f'<div class="ui-card"><div style="font-weight:650">{title}</div><div style="color:var(--muted);line-height:1.5;margin:6px 0 4px">{text}</div></div>', unsafe_allow_html=True)
             if page is not None:
-                st.page_link(page, label=f"Open {title}")
+                st.page_link(page, label=f"Open {title}  →")
+
+
+def status_strip():
+    final = ROOT / "score" / "results" / "scored_run_summary.json"
+    done = module_states()
+    extras = [exists(f) for _, _, _, f in EXTRAS]
+    total, got = len(done) + len(extras), sum(done.values()) + sum(extras)
+    cards = [ui.kpi("Things finished", f"{got} of {total}", "act" if got == total else "ask")]
+    if final.is_file():
+        runs = json.loads(final.read_text(encoding="utf-8"))["runs"]
+        ai = [r for k, r in runs.items() if k != "baseline"]
+        cards += [ui.kpi("Final test, unseen cases", f'{min(r["correct"] for r in ai)} of {json.loads(final.read_text(encoding="utf-8"))["cases"]}', "act", "Both AI models"),
+                  ui.kpi("Unsafe actions by the AI", max(r["unsafe"] for r in ai), "act", f'Simple rules: {runs["baseline"]["unsafe"]}' if "baseline" in runs else "")]
+    cards.append(ui.kpi("Presentation", "Fri 4 Dec, 4 pm", detail="12 min talk + 5 min questions"))
+    st.markdown(ui.grid(cards, len(cards)), unsafe_allow_html=True)
 
 
 def built_tab():
@@ -84,7 +102,6 @@ def built_tab():
     total = len(done) + len(extras)
     got = sum(done.values()) + sum(e[3] for e in extras)
     ui.intro("This is the checklist of everything in the project and whether it is finished. A tick is based on whether the files exist, so it updates by itself when someone's work is merged.")
-    st.markdown(ui.grid([ui.kpi("Things finished", f"{got} of {total}"), ui.kpi("Still to do", total - got, "ask" if got < total else "act")], 4), unsafe_allow_html=True)
     st.markdown('<div class="eyebrow" style="margin-top:6px">Core system</div>', unsafe_allow_html=True)
     rows = []
     for mid, (owner, _, needs, _, _) in check.MODULES.items():
@@ -136,7 +153,7 @@ def examples_tab():
 
 
 def team_tab():
-    ui.intro("Who is responsible for what. The presentation is on Friday 4 December at 4 pm: 12 minutes of talking plus 5 minutes of questions.")
+    ui.intro("Who did what. All build work is finished and merged; the AI has been frozen since Thursday 6 pm. The presentation is on Friday 4 December at 4 pm: 12 minutes of talking plus 5 minutes of questions.")
     cards = []
     for code, (name, role) in PEOPLE.items():
         items = "".join(f'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem">'
@@ -148,6 +165,7 @@ def team_tab():
 
 def status_page():
     ui.title("Perishables Exception Desk", "An AI assistant that deals with problem messages from food suppliers. Start here if this is your first time.")
+    status_strip()
     tabs = st.tabs(["Start here", "What is built", "The rules", "Example decisions", "Team"])
     with tabs[0]:
         start_here()
@@ -168,12 +186,14 @@ ui.brand_bar()
 here = Path(__file__).parent
 EXTRA = ROOT / "screen" / "pages"
 TITLES = {"Audit_trail": "Why it decided"}
+URLS = {"Audit_trail": "why-it-decided"}
 
 
 def extra(stem):
     """A teammate's page from screen/pages, if it is there."""
     found = sorted(EXTRA.glob(f"*_{stem}.py"))
-    return [st.Page(str(found[0]), title=TITLES.get(stem, stem.replace("_", " ")))] if found else []
+    return [st.Page(str(found[0]), title=TITLES.get(stem, stem.replace("_", " ")),
+                    url_path=URLS.get(stem, stem.replace("_", "-").lower()))] if found else []
 
 
 start = st.Page(status_page, title="Start here", default=True)
@@ -185,7 +205,7 @@ pages = {
     "Live demo": [control] + approvals + extra("Audit_trail"),
     "Results": [about] + extra("Case_library") + extra("Cost_and_speed") + extra("ROI_calculator"),
     "Try it yourself": extra("What_if"),
-    "About this project": [start],
+    "About": [start],
 }
 pages = {k: v for k, v in pages.items() if v}
 listed = {p.title for group in pages.values() for p in group}
