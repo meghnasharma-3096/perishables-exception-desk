@@ -30,7 +30,7 @@ def first_decisions():
 
 
 ui.page_setup()
-ui.title("Audit trail", "Pick a case and see exactly what happened and why.")
+ui.title("Why it decided", "Pick a case and see exactly what happened and why.")
 st.markdown('<div class="note warn">Sample data, not results. All cases are made up.</div>', unsafe_allow_html=True)
 
 source, decisions = first_decisions()
