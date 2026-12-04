@@ -22,7 +22,7 @@ EVENT_SOURCES = ["data/samples/events.json", "data/cases/practice_events.json", 
 DONE_LABEL = {"approve": "Approved", "reject": "Rejected", "investigated": "Marked as investigated"}
 
 try:
-    st.set_page_config(page_title="Approval screen", layout="wide", initial_sidebar_state="collapsed")
+    st.set_page_config(page_title="Approval screen", layout="wide", initial_sidebar_state="expanded")
 except Exception:  # already set by the dashboard that hosts this page
     pass
 
@@ -173,7 +173,7 @@ def main():
         st.text_input("Decisions file ('auto' picks the newest real run)", "auto", key="src_decisions")
         st.text_input("Messages file ('auto' loads every case file)", "auto", key="src_events")
         st.text_input("Approvals log", "data/logs/approvals.jsonl", key="src_approvals")
-        st.caption(f"Currently showing: {decisions_path}. On the hosted site, clicks are not kept after a restart; use the laptop for the real log.")
+        st.caption(f"Currently showing: {decisions_path}. On the hosted site, clicks are not kept after the app restarts.")
 
 
 main()

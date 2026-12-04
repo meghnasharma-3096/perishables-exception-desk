@@ -1,9 +1,9 @@
 """Who is who, what each core module means in plain words, and what has been built. Statuses come from files in the repo."""
 
 PEOPLE = {
-    "C1": ("Meghna", "Project lead. Built the core system"),
-    "C2": ("Shubhro", "Writes the hidden test cases"),
-    "C3": ("Chaitanya", "Builds the extra screens"),
+    "C1": ("Meghna", "Project lead. Built the core system and the demo"),
+    "C2": ("Shubhro", "Wrote the hidden test cases and the stress tests"),
+    "C3": ("Chaitanya", "Built the six extra pages"),
     "W": ("Mayuri", "Slides and admin"),
 }
 
@@ -24,7 +24,7 @@ MODULE_PLAIN = {
 
 # (name, plain description, owner code, files that must exist for it to count as done)
 EXTRAS = [
-    ("Control Room demo", "Replays the AI's real decisions, or runs the AI live on Meghna's laptop.", "C1", ["dashboard/control_room.py", "data/recordings/practice_run.jsonl"]),
+    ("Control Room demo", "Replays the AI's real decisions, or runs the AI live.", "C1", ["dashboard/control_room.py", "data/recordings/practice_run.jsonl"]),
     ("Demand forecasting with a neural network", "Compares a neural network with simple methods at predicting demand.", "C1", ["data/analysis/forecast_results.json"]),
     ("30-run simulation", "Simulates 30 periods to compare the AI desk with phone and email.", "C1", ["data/analysis/simulation_results.json"]),
     ("Consistency test", "Runs the AI five times per message to check it stays consistent.", "C1", ["score/results/repeat_runs.json"]),
@@ -42,9 +42,10 @@ EXTRAS = [
 
 # Who is doing what, for the Team tab: (owner code, [(task, due)])
 DUE = {
-    "C1": [("Everything in the core system and the demo", "Done"), ("Run the final scored test", "After Shubhro's cases arrive"),
-           ("Freeze the AI so the final test is fair", "Thu 6 pm"), ("Review and merge every change", "Ongoing")],
-    "C2": [("Write the 8 hidden test cases", "Thu noon"), ("Stress-test cases, trick emails, spending-limit comparison", "Fri 9 am")],
-    "C3": [("Build six extra pages", "Fri noon")],
-    "W": [("Make the slides from the outline Meghna sends (12 minutes)", "Fri noon"), ("Handle submissions and deadlines", "Ongoing")],
+    "C1": [("Core system, safety checks and the demo", "Done"), ("Freeze the AI so the final test is fair (Thu 6 pm)", "Done"),
+           ("Run the final scored test: 8 of 8, 0 unsafe", "Done"), ("Results into the slides", "Done"),
+           ("Review and merge everyone's work", "Done"), ("Present the demo", "Fri 4 pm")],
+    "C2": [("Write the 8 hidden test cases", "Done"), ("Stress-test cases, trick emails, spending-limit comparison", "Done")],
+    "C3": [("Build six extra pages", "Done")],
+    "W": [("Make the slides from the outline", "Done"), ("Handle submissions and deadlines", "Ongoing")],
 }

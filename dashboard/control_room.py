@@ -39,7 +39,7 @@ def lanes(done, events_by_id, types):
 
 
 def live_available():
-    """Live mode only on a laptop that has a key in .env. The hosted page never has one."""
+    """Live mode needs an AI key: from .env on a laptop, or from Streamlit Secrets on the hosted site."""
     try:
         from agent.client import load_env
         load_env()
@@ -77,8 +77,8 @@ def control_room():
         c_speed = st.container()
     speed = c_speed.segmented_control("Speed", ["Slow", "Normal", "Fast"], default="Normal", key="cr_speed", label_visibility="collapsed") or "Normal"
     if live:
-        model = st.selectbox("Which AI model", ["claude-haiku-5-5", "claude-sonnet-5-5"])
-    st.caption(source + ("" if live_ok else " Live mode only appears on Meghna's laptop, which holds the AI key."))
+        model = st.selectbox("Which AI model", ["claude-haiku-5-5", "claude-sonnet-5-5"], format_func=lambda m: {"claude-haiku-5-5": "Claude Haiku (fast, cheaper)", "claude-sonnet-5-5": "Claude Sonnet (larger)"}[m])
+    st.caption(source + ("" if live_ok else " Live mode appears only when an AI key is set up for this site."))
 
     # Run state survives page reruns, so a click on Pause or Stop never loses progress.
     run = st.session_state.setdefault("cr_run", {"status": "idle", "i": 0, "done": [], "live": live})
