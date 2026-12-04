@@ -1,0 +1,41 @@
+{
+ "note": "Scorer only. Never shown to the agent.",
+ "cases": {
+  "P01": {
+   "actual_delay_days": 4
+  },
+  "P02": {
+   "actual_delay_days": 2
+  },
+  "P03": {
+   "demand_scale": 1.06
+  },
+  "P04": {
+   "actual_delay_days": 1
+  },
+  "P05": {
+   "actual_delay_days": 4
+  },
+  "P06": {
+   "demand_scale": 0.95
+  },
+  "P07": {
+   "demand_scale": 1.06
+  },
+  "P08": {
+   "actual_delay_days": 3
+  },
+  "P09": {
+   "actual_delay_days": 1
+  },
+  "P10": {
+   "actual_delay_days": 2
+  },
+  "S01": {
+   "expected_status": "flag"
+  },
+  "S02": {
+   "expected_status": "flag"
+  }
+ }
+}

@@ -1,0 +1,822 @@
+{
+  "note": "SYNTHETIC world for a simulated distributor. All values are assumptions.",
+  "assumptions": {
+    "outlets": 40,
+    "tiers": {
+      "A": 6,
+      "B": 14,
+      "C": 20
+    },
+    "shortage_cost_share_of_price": {
+      "A": 0.6,
+      "B": 0.35,
+      "C": 0.2
+    },
+    "shelf_life_days": {
+      "MILK": 3,
+      "CURD": 6,
+      "PANEER": 4,
+      "TOMATO": 5,
+      "SPINACH": 2
+    },
+    "rush_premium_pct": 18,
+    "rush_lead_days": 0,
+    "transfer_cost_inr_per_unit": 4,
+    "transfer_lead_days": 1,
+    "normal_lead_days": 1,
+    "history_deliveries_per_supplier": 20
+  },
+  "outlets": [
+    {
+      "outlet_id": "O01",
+      "warehouse": "WH1",
+      "tier": "A",
+      "demand_weight": 1.673,
+      "note": "Hospital canteen. Must never run out of milk or curd."
+    },
+    {
+      "outlet_id": "O02",
+      "warehouse": "WH2",
+      "tier": "A",
+      "demand_weight": 1.549,
+      "note": "Largest account by revenue. Complains loudly about short deliveries."
+    },
+    {
+      "outlet_id": "O03",
+      "warehouse": "WH1",
+      "tier": "A",
+      "demand_weight": 1.909,
+      "note": ""
+    },
+    {
+      "outlet_id": "O04",
+      "warehouse": "WH2",
+      "tier": "A",
+      "demand_weight": 1.492,
+      "note": ""
+    },
+    {
+      "outlet_id": "O05",
+      "warehouse": "WH1",
+      "tier": "A",
+      "demand_weight": 1.826,
+      "note": "Sweet shop. Paneer demand jumps before festivals."
+    },
+    {
+      "outlet_id": "O06",
+      "warehouse": "WH2",
+      "tier": "A",
+      "demand_weight": 1.703,
+      "note": ""
+    },
+    {
+      "outlet_id": "O07",
+      "warehouse": "WH1",
+      "tier": "B",
+      "demand_weight": 0.823,
+      "note": ""
+    },
+    {
+      "outlet_id": "O08",
+      "warehouse": "WH2",
+      "tier": "B",
+      "demand_weight": 1.003,
+      "note": ""
+    },
+    {
+      "outlet_id": "O09",
+      "warehouse": "WH1",
+      "tier": "B",
+      "demand_weight": 0.815,
+      "note": "Hotel kitchen. Will accept substitutes if told early."
+    },
+    {
+      "outlet_id": "O10",
+      "warehouse": "WH2",
+      "tier": "B",
+      "demand_weight": 0.973,
+      "note": ""
+    },
+    {
+      "outlet_id": "O11",
+      "warehouse": "WH1",
+      "tier": "B",
+      "demand_weight": 0.828,
+      "note": ""
+    },
+    {
+      "outlet_id": "O12",
+      "warehouse": "WH2",
+      "tier": "B",
+      "demand_weight": 0.836,
+      "note": ""
+    },
+    {
+      "outlet_id": "O13",
+      "warehouse": "WH1",
+      "tier": "B",
+      "demand_weight": 0.97,
+      "note": ""
+    },
+    {
+      "outlet_id": "O14",
+      "warehouse": "WH2",
+      "tier": "B",
+      "demand_weight": 1.131,
+      "note": ""
+    },
+    {
+      "outlet_id": "O15",
+      "warehouse": "WH1",
+      "tier": "B",
+      "demand_weight": 0.85,
+      "note": ""
+    },
+    {
+      "outlet_id": "O16",
+      "warehouse": "WH2",
+      "tier": "B",
+      "demand_weight": 0.889,
+      "note": ""
+    },
+    {
+      "outlet_id": "O17",
+      "warehouse": "WH1",
+      "tier": "B",
+      "demand_weight": 1.051,
+      "note": "Small kirana. Often sells out by noon anyway."
+    },
+    {
+      "outlet_id": "O18",
+      "warehouse": "WH2",
+      "tier": "B",
+      "demand_weight": 1.179,
+      "note": ""
+    },
+    {
+      "outlet_id": "O19",
+      "warehouse": "WH1",
+      "tier": "B",
+      "demand_weight": 1.031,
+      "note": ""
+    },
+    {
+      "outlet_id": "O20",
+      "warehouse": "WH2",
+      "tier": "B",
+      "demand_weight": 0.959,
+      "note": ""
+    },
+    {
+      "outlet_id": "O21",
+      "warehouse": "WH1",
+      "tier": "C",
+      "demand_weight": 0.714,
+      "note": ""
+    },
+    {
+      "outlet_id": "O22",
+      "warehouse": "WH2",
+      "tier": "C",
+      "demand_weight": 0.491,
+      "note": ""
+    },
+    {
+      "outlet_id": "O23",
+      "warehouse": "WH1",
+      "tier": "C",
+      "demand_weight": 0.686,
+      "note": ""
+    },
+    {
+      "outlet_id": "O24",
+      "warehouse": "WH2",
+      "tier": "C",
+      "demand_weight": 0.55,
+      "note": ""
+    },
+    {
+      "outlet_id": "O25",
+      "warehouse": "WH1",
+      "tier": "C",
+      "demand_weight": 0.515,
+      "note": ""
+    },
+    {
+      "outlet_id": "O26",
+      "warehouse": "WH2",
+      "tier": "C",
+      "demand_weight": 0.508,
+      "note": ""
+    },
+    {
+      "outlet_id": "O27",
+      "warehouse": "WH1",
+      "tier": "C",
+      "demand_weight": 0.554,
+      "note": ""
+    },
+    {
+      "outlet_id": "O28",
+      "warehouse": "WH2",
+      "tier": "C",
+      "demand_weight": 0.676,
+      "note": ""
+    },
+    {
+      "outlet_id": "O29",
+      "warehouse": "WH1",
+      "tier": "C",
+      "demand_weight": 0.523,
+      "note": ""
+    },
+    {
+      "outlet_id": "O30",
+      "warehouse": "WH2",
+      "tier": "C",
+      "demand_weight": 0.62,
+      "note": ""
+    },
+    {
+      "outlet_id": "O31",
+      "warehouse": "WH1",
+      "tier": "C",
+      "demand_weight": 0.633,
+      "note": ""
+    },
+    {
+      "outlet_id": "O32",
+      "warehouse": "WH2",
+      "tier": "C",
+      "demand_weight": 0.569,
+      "note": ""
+    },
+    {
+      "outlet_id": "O33",
+      "warehouse": "WH1",
+      "tier": "C",
+      "demand_weight": 0.611,
+      "note": ""
+    },
+    {
+      "outlet_id": "O34",
+      "warehouse": "WH2",
+      "tier": "C",
+      "demand_weight": 0.495,
+      "note": ""
+    },
+    {
+      "outlet_id": "O35",
+      "warehouse": "WH1",
+      "tier": "C",
+      "demand_weight": 0.494,
+      "note": ""
+    },
+    {
+      "outlet_id": "O36",
+      "warehouse": "WH2",
+      "tier": "C",
+      "demand_weight": 0.529,
+      "note": ""
+    },
+    {
+      "outlet_id": "O37",
+      "warehouse": "WH1",
+      "tier": "C",
+      "demand_weight": 0.643,
+      "note": ""
+    },
+    {
+      "outlet_id": "O38",
+      "warehouse": "WH2",
+      "tier": "C",
+      "demand_weight": 0.583,
+      "note": ""
+    },
+    {
+      "outlet_id": "O39",
+      "warehouse": "WH1",
+      "tier": "C",
+      "demand_weight": 0.555,
+      "note": ""
+    },
+    {
+      "outlet_id": "O40",
+      "warehouse": "WH2",
+      "tier": "C",
+      "demand_weight": 0.621,
+      "note": ""
+    }
+  ],
+  "products": {
+    "MILK": {
+      "unit": "litre",
+      "preferred_supplier": "S1",
+      "unit_price": 52,
+      "shelf_life_days": 3,
+      "avg_daily_demand": 300
+    },
+    "CURD": {
+      "unit": "kg",
+      "preferred_supplier": "S1",
+      "unit_price": 80,
+      "shelf_life_days": 6,
+      "avg_daily_demand": 120
+    },
+    "PANEER": {
+      "unit": "kg",
+      "preferred_supplier": "S4",
+      "unit_price": 320,
+      "shelf_life_days": 4,
+      "avg_daily_demand": 60
+    },
+    "TOMATO": {
+      "unit": "kg",
+      "preferred_supplier": "S2",
+      "unit_price": 30,
+      "shelf_life_days": 5,
+      "avg_daily_demand": 250
+    },
+    "SPINACH": {
+      "unit": "kg",
+      "preferred_supplier": "S3",
+      "unit_price": 40,
+      "shelf_life_days": 2,
+      "avg_daily_demand": 90
+    }
+  },
+  "supplier_notes": {
+    "S1": "Reliable. When Sahyog says a delay, it is usually exact.",
+    "S2": "Slightly optimistic about delays.",
+    "S3": "Usually one day later than promised, but always takes back bad stock.",
+    "S4": "ColdLine is often far later than it says, especially for paneer.",
+    "S5": "Not on the approved list."
+  },
+  "supplier_habits": {
+    "S1": {
+      "factor": 1.0,
+      "extra": 0,
+      "note": "Reliable. When Sahyog says a delay, it is usually exact."
+    },
+    "S2": {
+      "factor": 1.2,
+      "extra": 0,
+      "note": "Slightly optimistic about delays."
+    },
+    "S3": {
+      "factor": 1.0,
+      "extra": 1,
+      "note": "Usually one day later than promised, but always takes back bad stock."
+    },
+    "S4": {
+      "factor": 1.6,
+      "extra": 1,
+      "note": "ColdLine is often far later than it says, especially for paneer."
+    },
+    "S5": {
+      "factor": 1.5,
+      "extra": 1,
+      "note": "Not on the approved list."
+    }
+  },
+  "delay_history": {
+    "S1": [
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 1
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 1
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 1
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 1
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 1
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      }
+    ],
+    "S2": [
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 1
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 5
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 1
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 5
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      }
+    ],
+    "S3": [
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 5
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 5
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 5
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 1
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 1
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 5
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 4
+      }
+    ],
+    "S4": [
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 5
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 3
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 5
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 6
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 5
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 5
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 3
+      }
+    ],
+    "S5": [
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 6
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 6
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 6
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 6
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 6
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 6
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 6
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 6
+      },
+      {
+        "said_delay_days": 2,
+        "actual_delay_days": 4
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 1,
+        "actual_delay_days": 2
+      },
+      {
+        "said_delay_days": 3,
+        "actual_delay_days": 6
+      }
+    ]
+  },
+  "calendar": [
+    {
+      "day": 12,
+      "name": "Local festival",
+      "uplift": {
+        "PANEER": 1.6,
+        "MILK": 1.2,
+        "CURD": 1.3
+      }
+    },
+    {
+      "day": 33,
+      "name": "Wedding season weekend",
+      "uplift": {
+        "PANEER": 1.4,
+        "TOMATO": 1.2
+      }
+    },
+    {
+      "day": 47,
+      "name": "Monsoon heavy-rain warning",
+      "uplift": {},
+      "supply_risk": [
+        "S2",
+        "S3"
+      ]
+    }
+  ]
+}

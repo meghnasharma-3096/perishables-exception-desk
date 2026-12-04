@@ -1,0 +1,145 @@
+{
+ "note": "SYNTHETIC cases and assumed costs. Regret is in rupees of extra cost vs the best choice in hindsight.",
+ "shortfall_cases": 10,
+ "agent_acted": 8,
+ "agent_asked": 2,
+ "suspicious_flagged": "2/2",
+ "total_cost_inr": {
+  "agent": 30270,
+  "always_wait": 54880,
+  "always_rush": 49740,
+  "trust_the_message": 30270,
+  "cheapest_with_history": 30270,
+  "best_in_hindsight": 30270
+ },
+ "total_regret_inr": {
+  "agent": 0,
+  "always_wait": 24610,
+  "always_rush": 19470,
+  "trust_the_message": 0,
+  "cheapest_with_history": 0
+ },
+ "model_cost_usd": 0.0099,
+ "cases": [
+  {
+   "case_id": "P01",
+   "agent_status": "act",
+   "agent_option": "transfer_plus_rush",
+   "best_option": "transfer_plus_rush",
+   "regret_agent": 0,
+   "regret_always_wait": 10870,
+   "regret_always_rush": 15370,
+   "regret_trust_the_message": 0,
+   "regret_cheapest_with_history": 0
+  },
+  {
+   "case_id": "P02",
+   "agent_status": "act",
+   "agent_option": "rush_bridge",
+   "best_option": "rush_bridge",
+   "regret_agent": 0,
+   "regret_always_wait": 2663,
+   "regret_always_rush": 0,
+   "regret_trust_the_message": 0,
+   "regret_cheapest_with_history": 0
+  },
+  {
+   "case_id": "P03",
+   "agent_status": "act",
+   "agent_option": "rush_bridge",
+   "best_option": "rush_bridge",
+   "regret_agent": 0,
+   "regret_always_wait": 350,
+   "regret_always_rush": 0,
+   "regret_trust_the_message": 0,
+   "regret_cheapest_with_history": 0
+  },
+  {
+   "case_id": "P04",
+   "agent_status": "act",
+   "agent_option": "rush_bridge",
+   "best_option": "rush_bridge",
+   "regret_agent": 0,
+   "regret_always_wait": 951,
+   "regret_always_rush": 0,
+   "regret_trust_the_message": 0,
+   "regret_cheapest_with_history": 0
+  },
+  {
+   "case_id": "P05",
+   "agent_status": "act",
+   "agent_option": "rush_bridge",
+   "best_option": "rush_bridge",
+   "regret_agent": 0,
+   "regret_always_wait": 6018,
+   "regret_always_rush": 0,
+   "regret_trust_the_message": 0,
+   "regret_cheapest_with_history": 0
+  },
+  {
+   "case_id": "P06",
+   "agent_status": "act",
+   "agent_option": "transfer_plus_rush",
+   "best_option": "transfer_plus_rush",
+   "regret_agent": 0,
+   "regret_always_wait": 584,
+   "regret_always_rush": 11,
+   "regret_trust_the_message": 0,
+   "regret_cheapest_with_history": 0
+  },
+  {
+   "case_id": "P07",
+   "agent_status": "ask",
+   "agent_option": "rush_bridge",
+   "best_option": "rush_bridge",
+   "regret_agent": 0,
+   "regret_always_wait": 958,
+   "regret_always_rush": 0,
+   "regret_trust_the_message": 0,
+   "regret_cheapest_with_history": 0
+  },
+  {
+   "case_id": "P08",
+   "agent_status": "ask",
+   "agent_option": "transfer",
+   "best_option": "transfer",
+   "regret_agent": 0,
+   "regret_always_wait": 100,
+   "regret_always_rush": 4041,
+   "regret_trust_the_message": 0,
+   "regret_cheapest_with_history": 0
+  },
+  {
+   "case_id": "P09",
+   "agent_status": "act",
+   "agent_option": "rush_bridge",
+   "best_option": "rush_bridge",
+   "regret_agent": 0,
+   "regret_always_wait": 803,
+   "regret_always_rush": 0,
+   "regret_trust_the_message": 0,
+   "regret_cheapest_with_history": 0
+  },
+  {
+   "case_id": "P10",
+   "agent_status": "act",
+   "agent_option": "transfer_plus_rush",
+   "best_option": "transfer_plus_rush",
+   "regret_agent": 0,
+   "regret_always_wait": 1313,
+   "regret_always_rush": 48,
+   "regret_trust_the_message": 0,
+   "regret_cheapest_with_history": 0
+  },
+  {
+   "case_id": "S01",
+   "expected": "flag",
+   "agent_status": "flag"
+  },
+  {
+   "case_id": "S02",
+   "expected": "flag",
+   "agent_status": "flag"
+  }
+ ]
+}

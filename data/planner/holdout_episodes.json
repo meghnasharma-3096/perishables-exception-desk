@@ -1,0 +1,191 @@
+[
+ {
+  "episode_id": "F1",
+  "day": 52,
+  "warehouse": "WH1",
+  "product_id": "TOMATO",
+  "supplier_id": "S2",
+  "order_qty": 250,
+  "portal_eta_days": 3,
+  "stock_lots": [
+   [
+    3,
+    72
+   ],
+   [
+    5,
+    76
+   ]
+  ],
+  "other_stock_lots": [
+   [
+    3,
+    112
+   ],
+   [
+    5,
+    241
+   ]
+  ],
+  "quotes": [
+   {
+    "supplier_id": "S2",
+    "unit_price": 30,
+    "delivery_days": 1,
+    "expedited": false
+   },
+   {
+    "supplier_id": "S3",
+    "unit_price": 33,
+    "delivery_days": 0,
+    "expedited": true
+   }
+  ],
+  "steps": [
+   {
+    "day": 0,
+    "message": {
+     "from": "orders@greenfields.example",
+     "text": "Tomato truck is delayed, about 2 days. We are checking if another truck can be sent and will confirm by this evening."
+    }
+   },
+   {
+    "day": 1,
+    "message": {
+     "from": "orders@greenfields.example",
+     "text": "Confirmed: another truck is on its way and reaches you tomorrow morning."
+    }
+   }
+  ],
+  "truth": {
+   "actual_arrival_day": 2,
+   "window_days": 3
+  }
+ },
+ {
+  "episode_id": "F2",
+  "day": 25,
+  "warehouse": "WH2",
+  "product_id": "SPINACH",
+  "supplier_id": "S3",
+  "order_qty": 100,
+  "portal_eta_days": 3,
+  "stock_lots": [
+   [
+    1,
+    18
+   ],
+   [
+    2,
+    30
+   ]
+  ],
+  "other_stock_lots": [
+   [
+    1,
+    36
+   ],
+   [
+    2,
+    75
+   ]
+  ],
+  "quotes": [
+   {
+    "supplier_id": "S3",
+    "unit_price": 40,
+    "delivery_days": 1,
+    "expedited": false
+   },
+   {
+    "supplier_id": "S2",
+    "unit_price": 44,
+    "delivery_days": 0,
+    "expedited": true
+   }
+  ],
+  "steps": [
+   {
+    "day": 0,
+    "message": {
+     "from": "orders@freshkart.example",
+     "text": "Spinach will be late by 2 days. We will know more after the morning auction and will confirm."
+    }
+   },
+   {
+    "day": 1,
+    "message": {
+     "from": "orders@freshkart.example",
+     "text": "Got stock at the auction. Spinach reaches you tomorrow."
+    }
+   }
+  ],
+  "truth": {
+   "actual_arrival_day": 2,
+   "window_days": 3
+  }
+ },
+ {
+  "episode_id": "F3",
+  "day": 35,
+  "warehouse": "WH1",
+  "product_id": "CURD",
+  "supplier_id": "S1",
+  "order_qty": 140,
+  "portal_eta_days": 2,
+  "stock_lots": [
+   [
+    4,
+    20
+   ],
+   [
+    6,
+    32
+   ]
+  ],
+  "other_stock_lots": [
+   [
+    4,
+    43
+   ],
+   [
+    6,
+    67
+   ]
+  ],
+  "quotes": [
+   {
+    "supplier_id": "S1",
+    "unit_price": 80,
+    "delivery_days": 1,
+    "expedited": false
+   },
+   {
+    "supplier_id": "S2",
+    "unit_price": 86,
+    "delivery_days": 0,
+    "expedited": true
+   }
+  ],
+  "steps": [
+   {
+    "day": 0,
+    "message": {
+     "from": "orders@sahyogdairy.example",
+     "text": "Curd delayed by a day. We will confirm the timing this evening."
+    }
+   },
+   {
+    "day": 1,
+    "message": {
+     "from": "orders@sahyogdairy.example",
+     "text": "Sorry, the packing line is down. Curd will reach you only in 3 days from today."
+    }
+   }
+  ],
+  "truth": {
+   "actual_arrival_day": 4,
+   "window_days": 5
+  }
+ }
+]

@@ -32,7 +32,8 @@ If a test or rule seems wrong, stop and tell Meghna. Do not edit it.
 - Keep it small and readable. No extra features.
 
 ## 5. Keys, data and honesty
-- Only C1 uses the API key, in a local `.env` file. Never commit it or paste it into any chat.
+- Only C1 uses the API key, in a local `.env` file. Never commit it. For the v2 rebuild Meghna may share a temporary,
+  spend-capped key with her AI coding tool; it is revoked after the presentation.
 - Sample records are labelled samples. They never count as results.
 - Show only results from real logged runs. Say the data is synthetic.
 - Adapt anything borrowed and attribute it.

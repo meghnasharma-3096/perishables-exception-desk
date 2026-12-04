@@ -1,0 +1,87 @@
+{
+ "note": "SYNTHETIC episodes written by the team; assumed costs. Lower is better (Rs of extra cost + shortage + waste).",
+ "episodes": 8,
+ "total_cost_inr": {
+  "arithmetic_once": 35037,
+  "arithmetic_replans_on_overdue": 35037,
+  "always_wait": 44142,
+  "always_rush": 75693,
+  "best_single_decision_in_hindsight": 27632,
+  "agent": 31455
+ },
+ "model_cost_usd": 0.0171,
+ "rows": [
+  {
+   "episode_id": "E1",
+   "arithmetic_once": 9842,
+   "arithmetic_replans_on_overdue": 9842,
+   "always_wait": 18711,
+   "always_rush": 22529,
+   "best_single_decision_in_hindsight": 9842,
+   "agent": 10045
+  },
+  {
+   "episode_id": "E2",
+   "arithmetic_once": 3193,
+   "arithmetic_replans_on_overdue": 3193,
+   "always_wait": 2596,
+   "always_rush": 3193,
+   "best_single_decision_in_hindsight": 1559,
+   "agent": 3193
+  },
+  {
+   "episode_id": "E3",
+   "arithmetic_once": 1527,
+   "arithmetic_replans_on_overdue": 1527,
+   "always_wait": 1970,
+   "always_rush": 1527,
+   "best_single_decision_in_hindsight": 1527,
+   "agent": 1527
+  },
+  {
+   "episode_id": "E4",
+   "arithmetic_once": 1202,
+   "arithmetic_replans_on_overdue": 1202,
+   "always_wait": 1533,
+   "always_rush": 1202,
+   "best_single_decision_in_hindsight": 1202,
+   "agent": 939
+  },
+  {
+   "episode_id": "E5",
+   "arithmetic_once": 1515,
+   "arithmetic_replans_on_overdue": 1515,
+   "always_wait": 2865,
+   "always_rush": 1584,
+   "best_single_decision_in_hindsight": 1515,
+   "agent": 1482
+  },
+  {
+   "episode_id": "E6",
+   "arithmetic_once": 6732,
+   "arithmetic_replans_on_overdue": 6732,
+   "always_wait": 2843,
+   "always_rush": 34464,
+   "best_single_decision_in_hindsight": 961,
+   "agent": 6732
+  },
+  {
+   "episode_id": "E7",
+   "arithmetic_once": 3851,
+   "arithmetic_replans_on_overdue": 3851,
+   "always_wait": 5051,
+   "always_rush": 4019,
+   "best_single_decision_in_hindsight": 3851,
+   "agent": 3171
+  },
+  {
+   "episode_id": "E8",
+   "arithmetic_once": 7175,
+   "arithmetic_replans_on_overdue": 7175,
+   "always_wait": 8573,
+   "always_rush": 7175,
+   "best_single_decision_in_hindsight": 7175,
+   "agent": 4366
+  }
+ ]
+}
