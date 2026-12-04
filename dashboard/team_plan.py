@@ -4,7 +4,7 @@ PEOPLE = {
     "C1": ("Meghna", "Project lead. Built the core system and the demo"),
     "C2": ("Shubhro", "Wrote the hidden test cases and the stress tests"),
     "C3": ("Chaitanya", "Built the six extra pages"),
-    "W": ("Mayuri", "Slides and admin"),
+    "W": ("Mayuri and Karishma", "Slides and admin"),
 }
 
 MODULE_PLAIN = {

@@ -11,7 +11,7 @@ exceptions and decides **act, ask or flag**. All data is synthetic.
 | C1 (Meghna) | [tasks/C1.md](tasks/C1.md) | Core, agent, scoring, merging, demo, forecasting and simulation | Fri noon |
 | Shubhro (C2) | [tasks/C2.md](tasks/C2.md) · kit: [kits/m8](kits/m8/START_HERE.md) | 8 held-back cases (urgent), then stress cases, injection pack, limits sweep | M8 Thu noon; rest Fri 9 am |
 | Chaitanya (C3) | [tasks/C3.md](tasks/C3.md) | Six extra screens (audit trail, cost, ROI, what-if, case library, process map) | Fri noon |
-| Mayuri (W) | [tasks/W.md](tasks/W.md) | Slides from the outline, and admin | Fri noon |
+| Mayuri and Karishma (W) | [tasks/W.md](tasks/W.md) | Slides from the outline, and admin | Fri noon |
 
 Full plan: `docs/MAAO_Team_Brief.docx`.
 
