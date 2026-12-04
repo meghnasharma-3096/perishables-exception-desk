@@ -21,7 +21,9 @@ text = st.text_area("Supplier email", "Our truck is late. Order PO-900 will now 
 c1, c2, c3 = st.columns(3)
 product = c1.selectbox("Product", list(products), format_func=str.title)
 warehouse = c2.selectbox("Warehouse", reference["warehouses"])
-sender = c3.selectbox("Who sent it", [UNKNOWN] + list(suppliers), format_func=lambda s: s if s == UNKNOWN else suppliers[s]["name"])
+senders = [UNKNOWN] + list(suppliers)
+sender = c3.selectbox("Who sent it", senders, index=senders.index(products[product]["preferred_supplier"]),
+                      format_func=lambda s: s if s == UNKNOWN else suppliers[s]["name"])
 c1, c2, c3, c4 = st.columns(4)
 stock = c1.number_input("Stock on hand", 0, 100000, 600, 50)
 demand = c2.number_input("Sold per day", 1, 10000, 200, 10)
