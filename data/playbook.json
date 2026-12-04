@@ -1,0 +1,39 @@
+{
+ "owner": "Planning Manager",
+ "note": "Lessons only reach the agent once a person approves them.",
+ "lessons": [
+  {
+   "id": "L1",
+   "text": "Before paying for an expensive mitigation, confirm that the stated delay actually causes a shortfall at a protected outlet; if it doesn't, or if the coverage is unverified, choose the cheaper wait option and reserve the spend for when the delay gets worse.",
+   "from_episode": "E2",
+   "proposed_by": "planner agent (after-action review)",
+   "status": "approved",
+   "proposed_on": "2026-12-04T18:52:25.928228+00:00",
+   "decided_by": "Meghna Sharma (Planning Manager)",
+   "note": "",
+   "decided_on": "2026-12-04T18:53:21.041016+00:00"
+  },
+  {
+   "id": "L2",
+   "text": "When new information changes the situation, recompute every option's cost under the same model and state explicitly why the plan changed, rather than reversing or assuming options are equal.",
+   "from_episode": "E6",
+   "proposed_by": "planner agent (after-action review)",
+   "status": "approved",
+   "proposed_on": "2026-12-04T18:52:30.445257+00:00",
+   "decided_by": "Meghna Sharma (Planning Manager)",
+   "note": "",
+   "decided_on": "2026-12-04T18:53:21.072131+00:00"
+  },
+  {
+   "id": "L3",
+   "text": "When a supplier says it will confirm or update soon, cover only one day now and wait for the update before committing to a bigger fix.",
+   "from_episode": "E2",
+   "proposed_by": "Meghna Sharma (Planning Manager)",
+   "status": "approved",
+   "proposed_on": "2026-12-04T18:59:25.392275+00:00",
+   "decided_by": "Meghna Sharma (Planning Manager)",
+   "note": "",
+   "decided_on": "2026-12-04T18:59:25.392731+00:00"
+  }
+ ]
+}

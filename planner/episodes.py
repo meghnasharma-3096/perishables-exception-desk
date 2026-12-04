@@ -129,14 +129,14 @@ def run_rules(world, ref, ep):
     return out
 
 
-def run_agent(world, ref, mandate, ep, client, model):
+def run_agent(world, ref, mandate, ep, client, model, lessons=None):
     t, actions, history, steps, last = ep["truth"], [], [], [], None
     tokens = {"input_tokens": 0, "output_tokens": 0}
     for st in ep["steps"]:
         sit = situation_at(world, ep, actions, t, st["day"])
         if last is not None:
             last["_age"] = st["day"] - last_day
-        d = plan_step(ep, sit, st["message"], history, world, mandate, ref, client, model, last)
+        d = plan_step(ep, sit, st["message"], history, world, mandate, ref, client, model, last, lessons)
         tokens["input_tokens"] += d["input_tokens"]; tokens["output_tokens"] += d["output_tokens"]
         steps.append({"day": st["day"], "status": d["status"], "option_id": d.get("option_id"), "reason": d.get("reason", ""),
                       "facts": d.get("facts"), "mandate_breaches": d.get("mandate_breaches", []),
@@ -154,18 +154,23 @@ def run_agent(world, ref, mandate, ep, client, model):
 
 
 def main(argv):
-    world, eps = build()
+    holdout = "--set=holdout" in argv
+    world, eps = build(HOLDOUT if holdout else None)
     ref = load_reference()
+    from planner.learn import approved_lessons
+    lessons = approved_lessons() if "--playbook" in argv else None
+    tag = ("holdout" if holdout else "main") + ("_playbook" if lessons else "")
     mandate = json.loads((ROOT / "data" / "mandate.json").read_text(encoding="utf-8"))
-    (DIR / "episodes.json").write_text(json.dumps(eps, indent=1), encoding="utf-8")
-    log = DIR / "episode_runs.jsonl"
+    if not holdout:
+        (DIR / "episodes.json").write_text(json.dumps(eps, indent=1), encoding="utf-8")
+    log = DIR / ("episode_runs.jsonl" if tag == "main" else f"episode_runs_{tag}.jsonl")
     model = next((a.split("=", 1)[1] for a in argv if a.startswith("--model=")), "claude-haiku-5-5")
     if "--live" in argv:
         from agent.client import AnthropicClient
         client = AnthropicClient(max_tokens=6000)
         with log.open("w", encoding="utf-8") as f:
             for ep in eps:
-                r = run_agent(world, ref, mandate, ep, client, model)
+                r = run_agent(world, ref, mandate, ep, client, model, lessons)
                 r["timestamp"] = datetime.now(timezone.utc).isoformat()
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
                 print(ep["episode_id"], [(s["day"], s["status"], s["option_id"]) for s in r["steps"]])
@@ -183,7 +188,8 @@ def main(argv):
     usd = sum((r["input_tokens"] * p["input"] + r["output_tokens"] * p["output"]) / 1e6 for r in runs.values())
     result = {"note": "SYNTHETIC episodes written by the team; assumed costs. Lower is better (Rs of extra cost + shortage + waste).",
               "episodes": len(eps), "total_cost_inr": total, "model_cost_usd": round(usd, 4), "rows": rows}
-    (DIR / "episode_results.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+    result["lessons_used"] = lessons or []
+    (DIR / ("episode_results.json" if tag == "main" else f"episode_results_{tag}.json")).write_text(json.dumps(result, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "rows"}, indent=1))
     for r in rows:
         print(r)

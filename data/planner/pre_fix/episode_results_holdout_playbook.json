@@ -1,0 +1,47 @@
+{
+ "note": "SYNTHETIC episodes written by the team; assumed costs. Lower is better (Rs of extra cost + shortage + waste).",
+ "episodes": 3,
+ "total_cost_inr": {
+  "arithmetic_once": 6676,
+  "arithmetic_replans_on_overdue": 6676,
+  "always_wait": 7617,
+  "always_rush": 11065,
+  "best_single_decision_in_hindsight": 5883,
+  "agent": 6223
+ },
+ "model_cost_usd": 0.0077,
+ "rows": [
+  {
+   "episode_id": "F1",
+   "arithmetic_once": 1240,
+   "arithmetic_replans_on_overdue": 1240,
+   "always_wait": 1090,
+   "always_rush": 1443,
+   "best_single_decision_in_hindsight": 447,
+   "agent": 2025
+  },
+  {
+   "episode_id": "F2",
+   "arithmetic_once": 866,
+   "arithmetic_replans_on_overdue": 866,
+   "always_wait": 1112,
+   "always_rush": 5052,
+   "best_single_decision_in_hindsight": 866,
+   "agent": 1363
+  },
+  {
+   "episode_id": "F3",
+   "arithmetic_once": 4570,
+   "arithmetic_replans_on_overdue": 4570,
+   "always_wait": 5415,
+   "always_rush": 4570,
+   "best_single_decision_in_hindsight": 4570,
+   "agent": 2835
+  }
+ ],
+ "lessons_used": [
+  "Before paying for an expensive mitigation, confirm that the stated delay actually causes a shortfall at a protected outlet; if it doesn't, or if the coverage is unverified, choose the cheaper wait option and reserve the spend for when the delay gets worse.",
+  "When new information changes the situation, recompute every option's cost under the same model and state explicitly why the plan changed, rather than reversing or assuming options are equal.",
+  "When a supplier says it will confirm or update soon, cover only one day now and wait for the update before committing to a bigger fix."
+ ]
+}

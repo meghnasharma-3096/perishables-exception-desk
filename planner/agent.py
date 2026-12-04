@@ -126,7 +126,7 @@ STEP_NOTE = """This is step {n} of an unfolding problem. Earlier messages and wh
 Stock already on its way is included in the options' numbers. Choose what to do NOW: "wait" means change nothing."""
 
 
-def plan_step(ep, situation, message, history, world, mandate, reference, client, model="claude-haiku-5-5", last_facts=None):
+def plan_step(ep, situation, message, history, world, mandate, reference, client, model="claude-haiku-5-5", last_facts=None, lessons=None):
     """One step of a dynamic run. Returns a decision with the chosen option, or a flag."""
     tokens = {"input_tokens": 0, "output_tokens": 0}
 
@@ -142,7 +142,8 @@ def plan_step(ep, situation, message, history, world, mandate, reference, client
         return {**tokens, "status": "flag", "facts": facts, "reason": facts.get("suspicious_reason") or "Unknown sender."}
     s = dict(situation)
     prev = last_facts or {}
-    arrives = facts.get("arrives_in_days") if facts.get("kind") == "delay" else None
+    # a follow-up ("reaches you tomorrow") may be read as kind "other"; still use its arrival day
+    arrives = facts.get("arrives_in_days") if facts.get("kind") in ("delay", "other") else None
     if arrives is None and prev.get("arrives_in_days") is not None:
         arrives = max(1, prev["arrives_in_days"] - prev.get("_age", 0))
     if s.get("order_qty") and arrives is not None:
@@ -166,6 +167,8 @@ def plan_step(ep, situation, message, history, world, mandate, reference, client
     }
     system = DECIDE_SYSTEM.format(mandate=json.dumps(mandate, indent=1)) + "\n\n" + STEP_NOTE.format(
         n=len(history) + 1, history=json.dumps(history, ensure_ascii=False) if history else "none, this is the first message")
+    if lessons:
+        system += "\n\nPlaybook lessons approved by the Planning Manager (follow them):\n- " + "\n- ".join(lessons)
     choice = call(system, json.dumps(context, ensure_ascii=False)) or {}
     ids = {o["id"]: o for o in built["options"]}
     option = ids.get(choice.get("option_id"))

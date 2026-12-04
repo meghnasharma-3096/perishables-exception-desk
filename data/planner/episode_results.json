@@ -7,9 +7,9 @@
   "always_wait": 44142,
   "always_rush": 75693,
   "best_single_decision_in_hindsight": 27632,
-  "agent": 31455
+  "agent": 25833
  },
- "model_cost_usd": 0.0171,
+ "model_cost_usd": 0.0167,
  "rows": [
   {
    "episode_id": "E1",
@@ -36,7 +36,7 @@
    "always_wait": 1970,
    "always_rush": 1527,
    "best_single_decision_in_hindsight": 1527,
-   "agent": 1527
+   "agent": 1628
   },
   {
    "episode_id": "E4",
@@ -63,7 +63,7 @@
    "always_wait": 2843,
    "always_rush": 34464,
    "best_single_decision_in_hindsight": 961,
-   "agent": 6732
+   "agent": 1009
   },
   {
    "episode_id": "E7",
@@ -83,5 +83,6 @@
    "best_single_decision_in_hindsight": 7175,
    "agent": 4366
   }
- ]
+ ],
+ "lessons_used": []
 }

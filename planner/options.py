@@ -17,7 +17,8 @@ LOSS_WINDOW_DAYS = 3          # for a rejected batch or cancellation
 
 def delay_range(world, supplier_id, said):
     """Short / likely / long delay from this supplier's own track record when it gave a similar estimate."""
-    rows = [r["actual_delay_days"] for r in world["delay_history"].get(supplier_id, []) if r["said_delay_days"] == said]
+    from planner.learn import merged_history
+    rows = [r["actual_delay_days"] for r in merged_history(world).get(supplier_id, []) if r["said_delay_days"] == said]
     if len(rows) < 3:   # too little history: trust the message, with a one-day margin
         return {"short": said, "likely": said, "long": said + 1, "based_on": len(rows)}
     rows.sort()
