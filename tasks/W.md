@@ -1,4 +1,4 @@
-# Mayuri (W): slides and admin (no code, no GitHub)
+# Mayuri and Karishma (W): slides and admin (no code, no GitHub)
 
 ## 1. Slides (due Friday 12 noon)
 Meghna sends you `docs/SLIDE_OUTLINE.md` (a slide-by-slide outline with the words and diagrams to use). Build the deck from it:
