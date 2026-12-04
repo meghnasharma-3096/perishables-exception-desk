@@ -57,10 +57,28 @@ EPISODES = [
 ]
 
 
-def build():
+# Held-out set for the Learn step. Written and committed BEFORE any playbook lesson existed.
+# F1, F2: supplier says it will confirm soon, then good news. F3: same opening, then bad news (the lesson must not hurt here).
+HOLDOUT = [
+    ("F1", 52, "WH1", "TOMATO", "S2", 250, 3,
+     [(0, None, "Tomato truck is delayed, about 2 days. We are checking if another truck can be sent and will confirm by this evening."),
+      (1, None, "Confirmed: another truck is on its way and reaches you tomorrow morning.")],
+     {"actual_arrival_day": 2}),
+    ("F2", 25, "WH2", "SPINACH", "S3", 100, 3,
+     [(0, None, "Spinach will be late by 2 days. We will know more after the morning auction and will confirm."),
+      (1, None, "Got stock at the auction. Spinach reaches you tomorrow.")],
+     {"actual_arrival_day": 2}),
+    ("F3", 35, "WH1", "CURD", "S1", 140, 2,
+     [(0, None, "Curd delayed by a day. We will confirm the timing this evening."),
+      (1, None, "Sorry, the packing line is down. Curd will reach you only in 3 days from today.")],
+     {"actual_arrival_day": 4}),
+]
+
+
+def build(specs=None):
     world, rng = load(), random.Random(23)
     eps = []
-    for eid, day, wh, prod, sup, qty, eta, steps, truth in EPISODES:
+    for eid, day, wh, prod, sup, qty, eta, steps, truth in (specs or EPISODES):
         other = "WH2" if wh == "WH1" else "WH1"
         price = world["products"][prod]["unit_price"]
         quotes = [{"supplier_id": sup, "unit_price": price, "delivery_days": 1, "expedited": False}] + [
