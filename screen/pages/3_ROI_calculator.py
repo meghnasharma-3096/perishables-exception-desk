@@ -25,37 +25,45 @@ def model_cost_per_case():
 
 
 ui.page_setup()
-ui.title("ROI calculator", "Move the sliders to see what the desk might save each month.")
-st.markdown('<div class="note warn">Sample data, not results. Every number here is an assumption you can change.</div>', unsafe_allow_html=True)
+ui.title("ROI calculator", "What could the desk save a month? Change the assumptions and watch the answer move.")
+ui.intro("Planners spend time on every supplier problem. With the desk, the AI does the first pass and a person only reviews. "
+         "The saving is the planner time freed up, minus what the AI costs to run.",
+         steps=["Start from the defaults: they match slide 11.", "Move any slider: the answer on the right updates at once."])
+ui.data_note("Every number on this page is an assumption, except the AI cost per case, which comes from the logged practice run.")
 
 cost_case = model_cost_per_case()
-left, right = st.columns([1, 1], gap="large")
+left, right = st.columns([1.05, 1], gap="large")
 with left:
-    n = st.slider("Exceptions per month", 20, 1000, 200, 10)
-    st.caption("How many supplier problems arrive in a month. Assumption.")
-    today = st.slider("Planner minutes per exception today", 5, 60, 20)
-    st.caption("How long a person takes to handle one problem by hand. Assumption.")
-    review = st.slider("Planner minutes to review a desk decision", 1, 30, 5)
-    st.caption("How long a person takes to check what the desk suggests. Assumption.")
-    share = st.slider("Share of exceptions needing a person (%)", 0, 100, 100)
-    st.caption("The rest are handled by the desk alone. Assumption. 100% matches slide 11, where a person checks every case; lower it to see more saving.")
-    rate = st.slider("Planner cost per hour (Rs)", 100, 2000, 500, 50)
-    st.caption("What one planner hour costs. Assumption.")
-    st.caption(f"Model cost per case: Rs {cost_case:.3f}, the average from the Cost and speed page.")
+    with st.container(key="card_roi_inputs"):
+        st.markdown('<div class="eyebrow">Your assumptions</div>', unsafe_allow_html=True)
+        n = st.slider("Exceptions per month", 20, 1000, 200, 10, help="How many supplier problems arrive in a month.")
+        a, b = st.columns(2)
+        today = a.slider("Minutes per case today", 5, 60, 20, help="How long a planner takes to handle one problem by hand.")
+        review = b.slider("Minutes to review the desk", 1, 30, 5, help="How long a planner takes to check what the desk suggests.")
+        share = st.slider("Share of cases a person still checks (%)", 0, 100, 100,
+                          help="100% matches slide 11: a person checks every case. Lower it to see the saving if the desk settles some cases alone.")
+        rate = st.slider("Planner cost per hour (Rs)", 100, 2000, 500, 50, help="What one planner hour costs the business.")
 
-hours = n * (today - share / 100 * review) / 60
+hours_now = n * today / 60
+hours_desk = n * share / 100 * review / 60
+hours = hours_now - hours_desk
 value = hours * rate
 model_total = n * cost_case
 saving = value - model_total
 
 with right:
-    st.markdown(ui.grid([ui.kpi("Monthly saving", f"Rs {saving:,.0f}", "act" if saving >= 0 else "flag"),
-                         ui.kpi("Planner hours saved", f"{hours:,.1f}"),
-                         ui.kpi("Value of those hours", f"Rs {value:,.0f}"),
-                         ui.kpi("Model cost per month", f"Rs {model_total:,.0f}")], 2), unsafe_allow_html=True)
-    st.markdown('<div class="ui-card"><div class="eyebrow">How it is worked out</div>'
-                '<div style="line-height:1.6">Hours saved = exceptions × (minutes today − share needing a person × review minutes) ÷ 60.<br>'
-                'Value = hours saved × cost per hour. Saving = value − model cost.</div></div>', unsafe_allow_html=True)
+    st.markdown(ui.hero("Monthly saving", f"Rs {saving:,.0f}", "act" if saving >= 0 else "flag",
+                        f"{hours:,.1f} planner hours freed, worth Rs {value:,.0f}, minus Rs {model_total:,.0f} of AI cost"), unsafe_allow_html=True)
+    st.markdown('<div style="height:12px"></div>', unsafe_allow_html=True)
+    st.markdown(ui.grid([ui.kpi("Planner hours today", f"{hours_now:,.1f}"), ui.kpi("With the desk", f"{hours_desk:,.1f}", "act"),
+                         ui.kpi("Effort cut", f"{(hours / hours_now * 100) if hours_now else 0:,.0f}%", "act"),
+                         ui.kpi("AI cost per case", f"Rs {cost_case:.3f}")], 2), unsafe_allow_html=True)
+    st.markdown(ui.bars([("Planner hours today", hours_now), ("With the desk", hours_desk)], unit=" h", highlight="With the desk"),
+                unsafe_allow_html=True)
 
-st.markdown('<div class="note shield">All numbers are assumptions.</div>', unsafe_allow_html=True)
-st.markdown('<div class="note shield">Not included: build and upkeep, monitoring, cost of a wrong decision.</div>', unsafe_allow_html=True)
+with st.expander("How it is worked out"):
+    st.markdown("Hours today = exceptions × minutes per case ÷ 60.  \n"
+                "Hours with the desk = exceptions × share a person checks × review minutes ÷ 60.  \n"
+                "Saving = (hours today − hours with the desk) × cost per hour − AI cost.")
+st.markdown('<div class="note shield">Not included: building and upkeep, monitoring, and the cost of a wrong decision (the reason we keep limits).</div>',
+            unsafe_allow_html=True)

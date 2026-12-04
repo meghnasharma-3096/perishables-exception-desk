@@ -1,32 +1,46 @@
 from dashboard import ui
 import streamlit as st
 
-BEFORE = """
-digraph {
-  rankdir=LR; bgcolor="transparent"; node [shape=box, style="rounded", fontsize=12]; edge [fontsize=10];
-  A [label="Supplier calls\\nor emails"]; B [label="Planner reads it"]; C [label="Planner checks\\nstock and prices"];
-  D [label="Planner rings\\nother suppliers"]; E [label="Planner decides\\nand places order"]; F [label="Notes in a\\nspreadsheet"];
-  A -> B -> C -> D -> E -> F;
-}
-"""
-AFTER = """
-digraph {
-  rankdir=LR; bgcolor="transparent"; node [shape=box, style="rounded", fontsize=12]; edge [fontsize=10];
-  A [label="Event\\n(supplier message)"]; B [label="Routine rule\\nor AI agent"]; C [label="Code guardrails"];
-  D [label="Act, ask\\nor flag"]; E [label="Decision log"]; F [label="Approval screen"];
-  A -> B -> C -> D -> E -> F;
-  D -> F [style=dashed, label="ask / flag"];
-}
-"""
+
+def node(title, sub="", kind=""):
+    return f'<div class="node {kind}"><div class="t">{ui.esc(title)}</div>' + (f'<div class="s">{ui.esc(sub)}</div>' if sub else "") + "</div>"
+
+
+def flow(nodes):
+    return '<div class="flow">' + '<div class="arrow">→</div>'.join(nodes) + "</div>"
+
 
 ui.page_setup()
-ui.title("Process map", "How a supplier message travels, before and after the desk.")
-st.markdown('<div class="note warn">Sample data, not results. This is a picture of the design.</div>', unsafe_allow_html=True)
+ui.title("Process map", "How one supplier message travels, before and after the desk.")
+ui.intro("A supplier problem used to go through one planner, by phone and email. With the desk, code does the routine work, "
+         "an AI agent reads the messy exceptions, and code checks every AI answer before anything happens.",
+         legend=[(("act", "Act"), "small and safe: settled alone"), (("ask", "Ask"), "bigger: a person approves"),
+                 (("flag", "Flag"), "suspicious: a person investigates")])
 
-st.markdown('<div style="font-size:1.15rem;font-weight:650;margin:14px 0 6px">Before: phone, email and manual work</div>', unsafe_allow_html=True)
-st.graphviz_chart(BEFORE, width="stretch")
-st.markdown('<div style="font-size:1.15rem;font-weight:650;margin:14px 0 6px">After: the exception desk</div>', unsafe_allow_html=True)
-st.graphviz_chart(AFTER, width="stretch")
-st.markdown(ui.grid([ui.kpi("Small and safe", "Act", "act", "The desk handles it alone."),
-                     ui.kpi("Bigger or unclear", "Ask", "ask", "A person approves it."),
-                     ui.kpi("Suspicious", "Flag", "flag", "A person investigates.")], 3), unsafe_allow_html=True)
+ui.section("Before: one planner, phone and email")
+st.markdown(flow([node("Supplier calls or emails", "late truck, bad batch", "dim"), node("Planner reads it", "", "dim"),
+                  node("Checks stock and prices", "in a spreadsheet", "dim"), node("Rings other suppliers", "", "dim"),
+                  node("Decides and orders", "own judgement", "dim"), node("Notes it somewhere", "if at all", "dim")]),
+            unsafe_allow_html=True)
+st.markdown('<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'
+            '<span class="pill flag">Slow: food spoils while people call around</span>'
+            '<span class="pill flag">Inconsistent: each planner has own rules</span>'
+            '<span class="pill flag">No audit trail: the reason is lost</span></div>', unsafe_allow_html=True)
+
+ui.section("After: the exception desk")
+left, right = st.columns([3.1, 1], gap="small", vertical_alignment="center")
+left.markdown(flow([node("Supplier message", "arrives as an event"), node("Routine rule", "or the AI agent for exceptions"),
+                    node("Written policy", "the AI must cite its clauses"), node("Code guardrails", "hard limits, checked every time", "code")]),
+              unsafe_allow_html=True)
+right.markdown('<div class="split">'
+               '<div class="out act"><b>Act</b>under Rs 50,000, approved supplier</div>'
+               '<div class="out ask"><b>Ask</b>a person approves first</div>'
+               '<div class="out flag"><b>Flag</b>nothing is ordered</div></div>', unsafe_allow_html=True)
+st.markdown('<div class="note good" style="margin-top:14px">Every decision is logged with its reason and policy clauses, '
+            'and every human approval is saved with who, when and why.</div>', unsafe_allow_html=True)
+
+ui.section("What changes")
+st.markdown(ui.grid([ui.kpi("Routine work", "Code", "accent", "Fixed rules handle the easy cases. No AI needed."),
+                     ui.kpi("Messy exceptions", "AI agent", "accent", "Reads the message and the policy, then proposes."),
+                     ui.kpi("Risk", "People", "accent", "Anything big or odd waits for a named person.")], 3), unsafe_allow_html=True)
+st.caption("A picture of the design. All data in this project is synthetic.")
