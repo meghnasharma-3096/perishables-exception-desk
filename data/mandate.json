@@ -1,0 +1,12 @@
+{
+  "owner": "Planning Manager (named person, signs the mandate and answers for outcomes)",
+  "note": "SYNTHETIC mandate for the simulation. A real company sets its own.",
+  "version": 1,
+  "max_spend_inr_per_decision": 50000,
+  "tier_order": ["A", "B", "C"],
+  "protect": [{"outlet_id": "O01", "products": ["MILK", "CURD"], "rule": "never short"}],
+  "max_waste_share": 0.08,
+  "approved_suppliers_only": true,
+  "never_autonomous": ["payments", "bank detail changes", "new suppliers", "contract changes"],
+  "escalate_when": ["spend above the cap", "a protected outlet would go short in the likely case", "data missing or conflicting", "a suspicious message"]
+}
