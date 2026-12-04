@@ -25,7 +25,20 @@ html, body, .stApp, [data-testid="stApp"] {background:var(--bg) !important; colo
   font-family:Inter,"Segoe UI",system-ui,sans-serif !important;}
 [data-testid="stHeader"] {background:var(--bg) !important; border-bottom:1px solid var(--line);}
 [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stStatusWidget"] {display:none !important;}
-[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display:none !important;}
+/* slim left navigation */
+[data-testid="stSidebar"] {min-width:236px !important; max-width:236px !important; background:var(--surface) !important; border-right:1px solid var(--line);}
+[data-testid="stSidebar"] > div:first-child {background:var(--surface) !important;}
+[data-testid="stSidebarHeader"], [data-testid="stSidebarCollapseButton"] {display:none !important;}
+[data-testid="stSidebarNav"]::before {content:"Exception Desk"; display:block; padding:1.1rem 1.25rem .2rem; font-weight:700; font-size:1.05rem; letter-spacing:-.01em; color:var(--text);}
+[data-testid="stSidebarNav"]::after {content:"Simulated data"; display:block; padding:.6rem 1.25rem; font-size:.72rem; color:var(--muted);}
+[data-testid="stNavSectionHeader"], [data-testid="stNavSectionHeader"] * {font-size:.68rem !important; font-weight:700 !important; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--muted) !important; margin-top:.7rem;}
+[data-testid="stSidebarNavLink"] {border-radius:9px; margin:1px 10px; padding:.38rem .8rem !important;}
+[data-testid="stSidebarNavLink"] span {color:var(--text) !important; font-weight:500; font-size:.92rem;}
+[data-testid="stSidebarNavLink"]:hover {background:var(--soft) !important;}
+[data-testid="stSidebarNavLink"][aria-current="page"] {background:var(--accent-soft) !important; box-shadow:inset 3px 0 0 var(--accent);}
+[data-testid="stSidebarNavLink"][aria-current="page"] span {color:var(--accent) !important; font-weight:650;}
+[data-testid="stSidebarNavSeparator"] {display:none;}
 [data-testid="stMainBlockContainer"], .block-container {max-width:1080px; padding:3.4rem 1.6rem 4rem !important;}
 [data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], [data-testid="stStatusWidget"], .stDeployButton, .viewerBadge_container__r5tak, [class*="viewerBadge"] {display:none !important;}
 .st-key-brandbar {position:fixed; top:70px; right:22px; z-index:1000002; width:auto !important;}

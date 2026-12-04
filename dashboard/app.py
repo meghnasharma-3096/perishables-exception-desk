@@ -154,18 +154,37 @@ def status_page():
         team_tab()
 
 
-st.set_page_config(page_title="Exception Desk", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="Exception Desk", layout="wide", initial_sidebar_state="expanded")
 st.session_state["_hosted"] = True
 ui.apply()
 ui.brand_bar()
 here = Path(__file__).parent
+EXTRA = ROOT / "screen" / "pages"
+TITLES = {"Audit_trail": "Why it decided"}
+
+
+def extra(stem):
+    """A teammate's page from screen/pages, if it is there."""
+    found = sorted(EXTRA.glob(f"*_{stem}.py"))
+    return [st.Page(str(found[0]), title=TITLES.get(stem, stem.replace("_", " ")))] if found else []
+
+
 start = st.Page(status_page, title="Start here", default=True)
 about = st.Page(str(here / "forecast_sim.py"), title="Does it work?", url_path="forecast-simulation")
-product = [st.Page(str(here / "control_room.py"), title="Control Room", url_path="control-room")]
-if SCREEN.is_file():
-    product.append(st.Page(SCREEN, title="Approvals", url_path="approvals"))
-for extra in sorted((ROOT / "screen" / "pages").glob("*.py")):
-    product.append(st.Page(str(extra), title=extra.stem.split("_", 1)[-1].replace("_", " ")))
-pages = {"The product": product, "About this project": [start, about]}
+control = st.Page(str(here / "control_room.py"), title="Control Room", url_path="control-room")
+approvals = [st.Page(SCREEN, title="Approvals", url_path="approvals")] if SCREEN.is_file() else []
+pages = {
+    "The idea": extra("Process_map"),
+    "Live demo": [control] + approvals + extra("Audit_trail"),
+    "Results": [about] + extra("Case_library") + extra("Cost_and_speed") + extra("ROI_calculator"),
+    "Try it yourself": extra("What_if"),
+    "About this project": [start],
+}
+pages = {k: v for k, v in pages.items() if v}
+listed = {p.title for group in pages.values() for p in group}
+others = [st.Page(str(f), title=f.stem.split("_", 1)[-1].replace("_", " ")) for f in sorted(EXTRA.glob("*.py"))
+          if TITLES.get(f.stem.split("_", 1)[-1], f.stem.split("_", 1)[-1].replace("_", " ")) not in listed]
+if others:
+    pages["More"] = others
 PAGES.update({p.title: p for group in pages.values() for p in group})
-st.navigation(pages, position="top").run()
+st.navigation(pages, position="sidebar").run()

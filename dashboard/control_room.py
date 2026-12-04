@@ -97,11 +97,11 @@ def control_room():
             "stopped": f"Stopped after {run['i']} of {len(events)} messages. The results so far stay on screen. Press Start again for a fresh run.",
             "finished": f"Finished. All {len(events)} messages are handled. Press Start again to watch it once more."}[status]
     # Same layout in every state (4 slots), so Streamlit overwrites buttons in place and no stale copy is left behind.
-    cols = st.columns([1.15, 0.95, 1.05, 4.2], vertical_alignment="center")
+    cols = st.columns([1.6, 0.95, 1.05, 3.75], vertical_alignment="center")
     main_label, main_cb = {"idle": ("▶  Start the demo", start_fresh), "running": ("❚❚  Pause", pause), "paused": ("▶  Continue", resume),
                            "stopped": ("↻  Start again", start_fresh), "finished": ("↻  Start again", start_fresh)}[status]
     if live and status == "idle":
-        main_label = "▶  Run the AI now (live)"
+        main_label = "▶  Run live AI"
     cols[0].button(main_label, type="primary", on_click=main_cb, key="cr_main")
     if status in ("running", "paused"):
         cols[1].button("■  Stop", on_click=stop, key="cr_stop")
