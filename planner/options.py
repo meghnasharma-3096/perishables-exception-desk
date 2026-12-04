@@ -103,8 +103,9 @@ def build_options(world, reference, s, truth=None):
             scenarios = {"actual": {"scale": truth.get("demand_scale", 1.0)}}
         gap_days = 2
         lost = s["lost_qty"]
-    need = sum(daily_demand(world, s["warehouse"], s["product_id"], s["day"] + d) for d in range(gap_days))
-    bridge = max(0, int(need - sum(q for _, q in s["stock_lots"])))
+    need = sum(daily_demand(world, s["warehouse"], s["product_id"], s["day"] + d) for d in range(gap_days)) * s.get("demand_factor", 1.0)
+    committed = {int(k): v for k, v in s.get("committed", {}).items()}
+    bridge = max(0, int(need - sum(q for _, q in s["stock_lots"]) - sum(q for d, q in committed.items() if d < gap_days)))
     if not rng:
         bridge = max(bridge, lost)
     rush = _rush_supplier(s, reference)
@@ -114,6 +115,10 @@ def build_options(world, reference, s, truth=None):
     if spare > 0:
         plans.append({"id": "transfer", "label": "Move spare stock from the other warehouse", "rush": 0, "transfer": min(spare, bridge), "cancel": False})
     if rush:
+        one_day = max(0, int(daily_demand(world, s["warehouse"], s["product_id"], s["day"]) * s.get("demand_factor", 1.0)
+                             - sum(q for _, q in s["stock_lots"]) * 0.5))
+        if 0 < one_day < bridge:
+            plans.append({"id": "rush_one_day", "label": f"Rush one day's cover from {rush['supplier_id']} and wait for news", "rush": one_day, "transfer": 0, "cancel": False})
         plans.append({"id": "rush_bridge", "label": f"Rush just enough from {rush['supplier_id']} to cover the gap", "rush": bridge, "transfer": 0, "cancel": False})
         if spare > 0:
             plans.append({"id": "transfer_plus_rush", "label": f"Move spare stock, rush the rest from {rush['supplier_id']}",
@@ -126,15 +131,15 @@ def build_options(world, reference, s, truth=None):
     for p in plans:
         res = {}
         for name, sc in scenarios.items():
-            arrivals = {}
-            if rng and not p["cancel"]:
+            arrivals = dict(committed)
+            if rng and not p["cancel"] and s.get("order_qty"):
                 arrivals[sc["late_arrival_day"]] = arrivals.get(sc["late_arrival_day"], 0) + s["order_qty"]
             if p["rush"]:
                 arrivals[a["rush_lead_days"]] = arrivals.get(a["rush_lead_days"], 0) + p["rush"]
             if p["transfer"]:
                 arrivals[a["transfer_lead_days"]] = arrivals.get(a["transfer_lead_days"], 0) + p["transfer"]
             days = (sc["late_arrival_day"] + EXTRA_DAYS_AFTER_ARRIVAL) if rng else LOSS_WINDOW_DAYS
-            short, expired = _run(world, s, arrivals, days, sc.get("scale", 1.0))
+            short, expired = _run(world, s, arrivals, days, sc.get("scale", 1.0) * s.get("demand_factor", 1.0))
             rush_price = rush["unit_price"] if (rush and p["rush"]) else price
             spend = p["rush"] * rush_price * (1 + a["rush_premium_pct"] / 100) + p["transfer"] * a["transfer_cost_inr_per_unit"]
             extra = p["rush"] * rush_price * a["rush_premium_pct"] / 100 + p["transfer"] * a["transfer_cost_inr_per_unit"]

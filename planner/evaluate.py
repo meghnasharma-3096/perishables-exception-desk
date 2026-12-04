@@ -28,7 +28,8 @@ def _situation(c, said=None, lost=None):
 
 def _said_and_lost(c, decision):
     f = (decision or {}).get("facts") or {}
-    return (f.get("said_delay_days"), f.get("lost_qty"))
+    said = f.get("arrives_in_days")
+    return (None if said is None else max(0, int(said) - 1), f.get("lost_qty"))
 
 
 def _cost_in_truth(world, ref, situation, truth):
@@ -95,7 +96,7 @@ def main(argv):
     model = next((a.split("=", 1)[1] for a in argv if a.startswith("--model=")), "claude-haiku-5-5")
     if "--live" in argv:
         from agent.client import AnthropicClient
-        client = AnthropicClient()
+        client = AnthropicClient(max_tokens=6000)
         with LOG.open("w", encoding="utf-8") as f:
             for c in cases:
                 d = handle(c, world, mandate, ref, client, model)

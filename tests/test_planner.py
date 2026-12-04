@@ -22,7 +22,7 @@ class Fake:
 
 
 def facts(**kw):
-    return {"kind": "delay", "said_delay_days": 2, "lost_qty": None, "hedged": False, "suspicious": False, "suspicious_reason": "", **kw}
+    return {"kind": "delay", "arrives_in_days": 3, "lost_qty": None, "hedged": False, "suspicious": False, "suspicious_reason": "", **kw}
 
 
 class TestPlanner(unittest.TestCase):

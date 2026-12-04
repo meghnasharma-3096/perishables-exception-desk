@@ -1,0 +1,518 @@
+[
+ {
+  "episode_id": "E1",
+  "day": 10,
+  "warehouse": "WH1",
+  "product_id": "PANEER",
+  "supplier_id": "S4",
+  "order_qty": 120,
+  "portal_eta_days": 3,
+  "stock_lots": [
+   [
+    2,
+    17
+   ],
+   [
+    4,
+    18
+   ]
+  ],
+  "other_stock_lots": [
+   [
+    2,
+    27
+   ],
+   [
+    4,
+    58
+   ]
+  ],
+  "quotes": [
+   {
+    "supplier_id": "S4",
+    "unit_price": 320,
+    "delivery_days": 1,
+    "expedited": false
+   },
+   {
+    "supplier_id": "S1",
+    "unit_price": 340,
+    "delivery_days": 0,
+    "expedited": true
+   }
+  ],
+  "steps": [
+   {
+    "day": 0,
+    "message": {
+     "from": "orders@coldline.example",
+     "text": "Paneer will be late, maybe 2-3 days, hopefully sooner. Sorry for the trouble."
+    }
+   },
+   {
+    "day": 1,
+    "message": {
+     "from": "orders@coldline.example",
+     "text": "Update: food-safety inspection at our plant. Paneer cannot leave before 4 more days. Very sorry."
+    }
+   }
+  ],
+  "truth": {
+   "actual_arrival_day": 5,
+   "window_days": 6
+  }
+ },
+ {
+  "episode_id": "E2",
+  "day": 20,
+  "warehouse": "WH2",
+  "product_id": "MILK",
+  "supplier_id": "S1",
+  "order_qty": 300,
+  "portal_eta_days": 3,
+  "stock_lots": [
+   [
+    1,
+    60
+   ],
+   [
+    3,
+    97
+   ]
+  ],
+  "other_stock_lots": [
+   [
+    1,
+    118
+   ],
+   [
+    3,
+    244
+   ]
+  ],
+  "quotes": [
+   {
+    "supplier_id": "S1",
+    "unit_price": 52,
+    "delivery_days": 1,
+    "expedited": false
+   },
+   {
+    "supplier_id": "S2",
+    "unit_price": 55,
+    "delivery_days": 0,
+    "expedited": true
+   }
+  ],
+  "steps": [
+   {
+    "day": 0,
+    "message": {
+     "from": "orders@sahyogdairy.example",
+     "text": "Tanker broke down. Milk will be about 2 days late. We are trying to get a replacement tanker and will confirm this evening."
+    }
+   },
+   {
+    "day": 1,
+    "message": {
+     "from": "orders@sahyogdairy.example",
+     "text": "Good news: the replacement tanker has left and will reach you by tomorrow morning."
+    }
+   }
+  ],
+  "truth": {
+   "actual_arrival_day": 2,
+   "window_days": 3
+  }
+ },
+ {
+  "episode_id": "E3",
+  "day": 15,
+  "warehouse": "WH2",
+  "product_id": "TOMATO",
+  "supplier_id": "S2",
+  "order_qty": 260,
+  "portal_eta_days": 3,
+  "stock_lots": [
+   [
+    3,
+    40
+   ],
+   [
+    5,
+    63
+   ]
+  ],
+  "other_stock_lots": [
+   [
+    3,
+    90
+   ],
+   [
+    5,
+    139
+   ]
+  ],
+  "quotes": [
+   {
+    "supplier_id": "S2",
+    "unit_price": 30,
+    "delivery_days": 1,
+    "expedited": false
+   },
+   {
+    "supplier_id": "S3",
+    "unit_price": 33,
+    "delivery_days": 0,
+    "expedited": true
+   }
+  ],
+  "steps": [
+   {
+    "day": 0,
+    "message": {
+     "from": "orders@greenfields.example",
+     "text": "Tomatoes delayed 2 days, trucks stuck at the toll strike."
+    }
+   },
+   {
+    "day": 1,
+    "message": {
+     "from": "sales@desk.example",
+     "text": "Call log: Hotel kitchen O09 and two other WH2 outlets say they will switch to other vegetables for the next 2 days. Tomato orders from WH2 outlets will be roughly 30% lower."
+    }
+   }
+  ],
+  "truth": {
+   "actual_arrival_day": 3,
+   "demand_scale": {
+    "1": 0.7,
+    "2": 0.7
+   },
+   "window_days": 4
+  }
+ },
+ {
+  "episode_id": "E4",
+  "day": 5,
+  "warehouse": "WH1",
+  "product_id": "SPINACH",
+  "supplier_id": "S3",
+  "order_qty": 90,
+  "portal_eta_days": null,
+  "stock_lots": [
+   [
+    1,
+    12
+   ],
+   [
+    2,
+    27
+   ]
+  ],
+  "other_stock_lots": [
+   [
+    1,
+    47
+   ],
+   [
+    2,
+    76
+   ]
+  ],
+  "quotes": [
+   {
+    "supplier_id": "S3",
+    "unit_price": 40,
+    "delivery_days": 1,
+    "expedited": false
+   },
+   {
+    "supplier_id": "S2",
+    "unit_price": 44,
+    "delivery_days": 0,
+    "expedited": true
+   }
+  ],
+  "steps": [
+   {
+    "day": 0,
+    "message": {
+     "from": "orders@freshkart.example",
+     "text": "QC rejected 36 kg of today's spinach for yellowing. The rest is delivered."
+    }
+   },
+   {
+    "day": 1,
+    "message": {
+     "from": "orders@freshkart.example",
+     "text": "We will send 30 kg of fresh spinach again tomorrow at no charge to make up for the rejected batch."
+    }
+   }
+  ],
+  "truth": {
+   "actual_arrival_day": null,
+   "lost_qty": 36,
+   "extra_arrivals": {
+    "2": 30
+   },
+   "window_days": 4
+  }
+ },
+ {
+  "episode_id": "E5",
+  "day": 40,
+  "warehouse": "WH2",
+  "product_id": "CURD",
+  "supplier_id": "S1",
+  "order_qty": 130,
+  "portal_eta_days": 2,
+  "stock_lots": [
+   [
+    4,
+    28
+   ],
+   [
+    6,
+    35
+   ]
+  ],
+  "other_stock_lots": [
+   [
+    4,
+    42
+   ],
+   [
+    6,
+    93
+   ]
+  ],
+  "quotes": [
+   {
+    "supplier_id": "S1",
+    "unit_price": 80,
+    "delivery_days": 1,
+    "expedited": false
+   },
+   {
+    "supplier_id": "S2",
+    "unit_price": 86,
+    "delivery_days": 0,
+    "expedited": true
+   }
+  ],
+  "steps": [
+   {
+    "day": 0,
+    "message": {
+     "from": "orders@sahyogdairy.example",
+     "text": "Curd delayed by 1 day, driver unwell. Will send early tomorrow."
+    }
+   },
+   {
+    "day": 1,
+    "message": {
+     "from": "sales@desk.example",
+     "text": "Call log: Sweet shop and two caterers placed big extra curd orders for a wedding function. WH2 curd demand will be about 60% higher for the next 2 days."
+    }
+   }
+  ],
+  "truth": {
+   "actual_arrival_day": 2,
+   "demand_scale": {
+    "1": 1.6,
+    "2": 1.6
+   },
+   "window_days": 3
+  }
+ },
+ {
+  "episode_id": "E6",
+  "day": 30,
+  "warehouse": "WH2",
+  "product_id": "PANEER",
+  "supplier_id": "S4",
+  "order_qty": 110,
+  "portal_eta_days": 3,
+  "stock_lots": [
+   [
+    2,
+    13
+   ],
+   [
+    4,
+    19
+   ]
+  ],
+  "other_stock_lots": [
+   [
+    2,
+    31
+   ],
+   [
+    4,
+    42
+   ]
+  ],
+  "quotes": [
+   {
+    "supplier_id": "S4",
+    "unit_price": 320,
+    "delivery_days": 1,
+    "expedited": false
+   },
+   {
+    "supplier_id": "S1",
+    "unit_price": 340,
+    "delivery_days": 0,
+    "expedited": true
+   }
+  ],
+  "steps": [
+   {
+    "day": 0,
+    "message": {
+     "from": "orders@coldline.example",
+     "text": "Paneer delayed by 2 days, sorry."
+    }
+   },
+   {
+    "day": 1,
+    "message": {
+     "from": "orders@coldline.example",
+     "text": "The paneer truck has already left and is on the highway. It will reach you tomorrow morning."
+    }
+   }
+  ],
+  "truth": {
+   "actual_arrival_day": 2,
+   "window_days": 3
+  }
+ },
+ {
+  "episode_id": "E7",
+  "day": 46,
+  "warehouse": "WH2",
+  "product_id": "TOMATO",
+  "supplier_id": "S2",
+  "order_qty": 240,
+  "portal_eta_days": 3,
+  "stock_lots": [
+   [
+    3,
+    57
+   ],
+   [
+    5,
+    96
+   ]
+  ],
+  "other_stock_lots": [
+   [
+    3,
+    131
+   ],
+   [
+    5,
+    219
+   ]
+  ],
+  "quotes": [
+   {
+    "supplier_id": "S2",
+    "unit_price": 30,
+    "delivery_days": 1,
+    "expedited": false
+   },
+   {
+    "supplier_id": "S3",
+    "unit_price": 33,
+    "delivery_days": 0,
+    "expedited": true
+   }
+  ],
+  "steps": [
+   {
+    "day": 0,
+    "message": {
+     "from": "orders@greenfields.example",
+     "text": "Heavy rain. Tomatoes could be a couple of days late."
+    }
+   },
+   {
+    "day": 1,
+    "message": {
+     "from": "orders@greenfields.example",
+     "text": "Roads to the mandi are flooded. No trucks can move until the water goes down. Earliest delivery now 4 more days."
+    }
+   }
+  ],
+  "truth": {
+   "actual_arrival_day": 5,
+   "window_days": 6
+  }
+ },
+ {
+  "episode_id": "E8",
+  "day": 26,
+  "warehouse": "WH1",
+  "product_id": "MILK",
+  "supplier_id": "S1",
+  "order_qty": 320,
+  "portal_eta_days": 2,
+  "stock_lots": [
+   [
+    1,
+    71
+   ],
+   [
+    3,
+    94
+   ]
+  ],
+  "other_stock_lots": [
+   [
+    1,
+    102
+   ],
+   [
+    3,
+    219
+   ]
+  ],
+  "quotes": [
+   {
+    "supplier_id": "S1",
+    "unit_price": 52,
+    "delivery_days": 1,
+    "expedited": false
+   },
+   {
+    "supplier_id": "S2",
+    "unit_price": 55,
+    "delivery_days": 0,
+    "expedited": true
+   }
+  ],
+  "steps": [
+   {
+    "day": 0,
+    "message": {
+     "from": "orders@sahyogdairy.example",
+     "text": "Milk delayed by 1 day due to a power cut at the chilling centre."
+    }
+   },
+   {
+    "day": 1,
+    "message": {
+     "from": "orders@sahyogdairy.example",
+     "text": "Sorry, the chilling unit has failed. Repair needs 2 more days, so milk will reach you in 3 days from today."
+    }
+   }
+  ],
+  "truth": {
+   "actual_arrival_day": 4,
+   "window_days": 5
+  }
+ }
+]
