@@ -51,3 +51,15 @@ class TestPlanner(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_anticipate_warnings():
+    import json
+    from planner.world import load
+    from planner.anticipate import warnings, REF
+    world, ref = load(), json.loads(REF.read_text())
+    w8 = warnings(world, ref, 8)
+    assert any(x["kind"] == "demand_spike" and x["product"] == "PANEER" for x in w8)
+    assert any(x["kind"] == "unreliable_estimates" and x["supplier"] == "S4" for x in w8)
+    w42 = [x for x in warnings(world, ref, 42) if x["kind"] == "supply_risk"]
+    assert w42 and all(x["backup_supplier"] is None for x in w42)   # no other approved tomato/spinach supplier

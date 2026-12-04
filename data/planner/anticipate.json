@@ -1,0 +1,115 @@
+{
+ "note": "SYNTHETIC data; assumed costs. Arithmetic only, no model call.",
+ "today": 8,
+ "horizon_days": 7,
+ "warnings": [
+  {
+   "kind": "demand_spike",
+   "event": "Local festival",
+   "event_day": 12,
+   "order_by_day": 10,
+   "warehouse": "WH1",
+   "product": "PANEER",
+   "extra_units": 38,
+   "suggested_action": "Raise the PANEER order for WH1 by 38 units, placed by day 10, from S4.",
+   "why": "Local festival on day 12 lifts PANEER demand by 60%.",
+   "cost_if_we_react_late_inr": 2189
+  },
+  {
+   "kind": "demand_spike",
+   "event": "Local festival",
+   "event_day": 12,
+   "order_by_day": 10,
+   "warehouse": "WH2",
+   "product": "PANEER",
+   "extra_units": 37,
+   "suggested_action": "Raise the PANEER order for WH2 by 37 units, placed by day 10, from S4.",
+   "why": "Local festival on day 12 lifts PANEER demand by 60%.",
+   "cost_if_we_react_late_inr": 2131
+  },
+  {
+   "kind": "demand_spike",
+   "event": "Local festival",
+   "event_day": 12,
+   "order_by_day": 10,
+   "warehouse": "WH1",
+   "product": "MILK",
+   "extra_units": 64,
+   "suggested_action": "Raise the MILK order for WH1 by 64 units, placed by day 10, from S1.",
+   "why": "Local festival on day 12 lifts MILK demand by 20%.",
+   "cost_if_we_react_late_inr": 599
+  },
+  {
+   "kind": "demand_spike",
+   "event": "Local festival",
+   "event_day": 12,
+   "order_by_day": 10,
+   "warehouse": "WH2",
+   "product": "MILK",
+   "extra_units": 62,
+   "suggested_action": "Raise the MILK order for WH2 by 62 units, placed by day 10, from S1.",
+   "why": "Local festival on day 12 lifts MILK demand by 20%.",
+   "cost_if_we_react_late_inr": 580
+  },
+  {
+   "kind": "demand_spike",
+   "event": "Local festival",
+   "event_day": 12,
+   "order_by_day": 10,
+   "warehouse": "WH1",
+   "product": "CURD",
+   "extra_units": 38,
+   "suggested_action": "Raise the CURD order for WH1 by 38 units, placed by day 10, from S1.",
+   "why": "Local festival on day 12 lifts CURD demand by 30%.",
+   "cost_if_we_react_late_inr": 547
+  },
+  {
+   "kind": "demand_spike",
+   "event": "Local festival",
+   "event_day": 12,
+   "order_by_day": 10,
+   "warehouse": "WH2",
+   "product": "CURD",
+   "extra_units": 37,
+   "suggested_action": "Raise the CURD order for WH2 by 37 units, placed by day 10, from S1.",
+   "why": "Local festival on day 12 lifts CURD demand by 30%.",
+   "cost_if_we_react_late_inr": 533
+  },
+  {
+   "kind": "unreliable_estimates",
+   "supplier": "S3",
+   "suggested_action": "When S3 gives a delay, plan for about 1 more day(s).",
+   "why": "S3 arrived later than it said in 75% of 20 deliveries.",
+   "track_record": {
+    "deliveries": 20,
+    "later_than_said_pct": 75,
+    "typical_slip_days": 1,
+    "worst_slip_days": 2
+   }
+  },
+  {
+   "kind": "unreliable_estimates",
+   "supplier": "S4",
+   "suggested_action": "When S4 gives a delay, plan for about 2 more day(s).",
+   "why": "S4 arrived later than it said in 100% of 20 deliveries.",
+   "track_record": {
+    "deliveries": 20,
+    "later_than_said_pct": 100,
+    "typical_slip_days": 2,
+    "worst_slip_days": 3
+   }
+  },
+  {
+   "kind": "unreliable_estimates",
+   "supplier": "S5",
+   "suggested_action": "When S5 gives a delay, plan for about 2 more day(s).",
+   "why": "S5 arrived later than it said in 100% of 20 deliveries.",
+   "track_record": {
+    "deliveries": 20,
+    "later_than_said_pct": 100,
+    "typical_slip_days": 2,
+    "worst_slip_days": 3
+   }
+  }
+ ]
+}
