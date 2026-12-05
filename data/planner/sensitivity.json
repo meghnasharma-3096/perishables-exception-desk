@@ -1,0 +1,239 @@
+{
+ "note": "Sensitivity check: does the agent still beat the baselines if our cost assumptions are wrong? Agent decisions fixed; baselines re-run.",
+ "sets": {
+  "practice E1-E8": {
+   "as assumed": {
+    "arithmetic_once": 35037,
+    "arithmetic_replans_on_overdue": 35037,
+    "always_wait": 44142,
+    "always_rush": 75693,
+    "best_single_decision_in_hindsight": 27632,
+    "agent": 25833,
+    "agent_vs_arithmetic_pct": -26,
+    "agent_is_cheapest": true,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   },
+   "shortages cost half": {
+    "arithmetic_once": 18858,
+    "arithmetic_replans_on_overdue": 18858,
+    "always_wait": 22124,
+    "always_rush": 69052,
+    "best_single_decision_in_hindsight": 18734,
+    "agent": 23401,
+    "agent_vs_arithmetic_pct": 24,
+    "agent_is_cheapest": false,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   },
+   "shortages cost double": {
+    "arithmetic_once": 71997,
+    "arithmetic_replans_on_overdue": 71997,
+    "always_wait": 88184,
+    "always_rush": 88979,
+    "best_single_decision_in_hindsight": 39411,
+    "agent": 30693,
+    "agent_vs_arithmetic_pct": -57,
+    "agent_is_cheapest": true,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   },
+   "rush premium 9%": {
+    "arithmetic_once": 49935,
+    "arithmetic_replans_on_overdue": 49935,
+    "always_wait": 44142,
+    "always_rush": 62252,
+    "best_single_decision_in_hindsight": 20570,
+    "agent": 16088,
+    "agent_vs_arithmetic_pct": -68,
+    "agent_is_cheapest": true,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   },
+   "rush premium 36%": {
+    "arithmetic_once": 37085,
+    "arithmetic_replans_on_overdue": 37085,
+    "always_wait": 44142,
+    "always_rush": 102576,
+    "best_single_decision_in_hindsight": 36835,
+    "agent": 45321,
+    "agent_vs_arithmetic_pct": 22,
+    "agent_is_cheapest": false,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   },
+   "transfer Rs 8/unit": {
+    "arithmetic_once": 35329,
+    "arithmetic_replans_on_overdue": 35329,
+    "always_wait": 44142,
+    "always_rush": 75693,
+    "best_single_decision_in_hindsight": 27980,
+    "agent": 26781,
+    "agent_vs_arithmetic_pct": -24,
+    "agent_is_cheapest": true,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   },
+   "cheap shortages, dear rush": {
+    "arithmetic_once": 19261,
+    "arithmetic_replans_on_overdue": 19261,
+    "always_wait": 22124,
+    "always_rush": 95933,
+    "best_single_decision_in_hindsight": 19261,
+    "agent": 42890,
+    "agent_vs_arithmetic_pct": 123,
+    "agent_is_cheapest": false,
+    "cheapest_other": "arithmetic_once"
+   },
+   "dear shortages, cheap rush": {
+    "arithmetic_once": 59965,
+    "arithmetic_replans_on_overdue": 59965,
+    "always_wait": 88184,
+    "always_rush": 75537,
+    "best_single_decision_in_hindsight": 32115,
+    "agent": 20949,
+    "agent_vs_arithmetic_pct": -65,
+    "agent_is_cheapest": true,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   }
+  },
+  "held-back F1-F3": {
+   "as assumed": {
+    "arithmetic_once": 6676,
+    "arithmetic_replans_on_overdue": 6676,
+    "always_wait": 7617,
+    "always_rush": 11065,
+    "best_single_decision_in_hindsight": 5883,
+    "agent": 4889,
+    "agent_vs_arithmetic_pct": -27,
+    "agent_is_cheapest": true,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   },
+   "shortages cost half": {
+    "arithmetic_once": 3800,
+    "arithmetic_replans_on_overdue": 3800,
+    "always_wait": 4035,
+    "always_rush": 9275,
+    "best_single_decision_in_hindsight": 3800,
+    "agent": 4886,
+    "agent_vs_arithmetic_pct": 29,
+    "agent_is_cheapest": false,
+    "cheapest_other": "arithmetic_once"
+   },
+   "shortages cost double": {
+    "arithmetic_once": 10492,
+    "arithmetic_replans_on_overdue": 10492,
+    "always_wait": 14779,
+    "always_rush": 14644,
+    "best_single_decision_in_hindsight": 9505,
+    "agent": 4895,
+    "agent_vs_arithmetic_pct": -53,
+    "agent_is_cheapest": true,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   },
+   "rush premium 9%": {
+    "arithmetic_once": 5575,
+    "arithmetic_replans_on_overdue": 5575,
+    "always_wait": 7617,
+    "always_rush": 9319,
+    "best_single_decision_in_hindsight": 5189,
+    "agent": 2884,
+    "agent_vs_arithmetic_pct": -48,
+    "agent_is_cheapest": true,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   },
+   "rush premium 36%": {
+    "arithmetic_once": 6726,
+    "arithmetic_replans_on_overdue": 6726,
+    "always_wait": 7617,
+    "always_rush": 14562,
+    "best_single_decision_in_hindsight": 6726,
+    "agent": 8897,
+    "agent_vs_arithmetic_pct": 32,
+    "agent_is_cheapest": false,
+    "cheapest_other": "arithmetic_once"
+   },
+   "transfer Rs 8/unit": {
+    "arithmetic_once": 6879,
+    "arithmetic_replans_on_overdue": 6879,
+    "always_wait": 7617,
+    "always_rush": 11065,
+    "best_single_decision_in_hindsight": 6151,
+    "agent": 5309,
+    "agent_vs_arithmetic_pct": -23,
+    "agent_is_cheapest": true,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   },
+   "cheap shortages, dear rush": {
+    "arithmetic_once": 3924,
+    "arithmetic_replans_on_overdue": 3924,
+    "always_wait": 4035,
+    "always_rush": 12772,
+    "best_single_decision_in_hindsight": 3924,
+    "agent": 8895,
+    "agent_vs_arithmetic_pct": 127,
+    "agent_is_cheapest": false,
+    "cheapest_other": "arithmetic_once"
+   },
+   "dear shortages, cheap rush": {
+    "arithmetic_once": 9392,
+    "arithmetic_replans_on_overdue": 9392,
+    "always_wait": 14779,
+    "always_rush": 12898,
+    "best_single_decision_in_hindsight": 8335,
+    "agent": 2891,
+    "agent_vs_arithmetic_pct": -69,
+    "agent_is_cheapest": true,
+    "cheapest_other": "best_single_decision_in_hindsight"
+   }
+  }
+ },
+ "live": {
+  "practice E1-E8": {
+   "shortages cost half": {
+    "arithmetic_once": 18858,
+    "arithmetic_replans_on_overdue": 18858,
+    "always_wait": 22124,
+    "always_rush": 69052,
+    "best_single_decision_in_hindsight": 18734,
+    "agent": 23219
+   },
+   "rush premium 36%": {
+    "arithmetic_once": 37085,
+    "arithmetic_replans_on_overdue": 37085,
+    "always_wait": 44142,
+    "always_rush": 102576,
+    "best_single_decision_in_hindsight": 36835,
+    "agent": 45118
+   },
+   "cheap shortages, dear rush": {
+    "arithmetic_once": 19261,
+    "arithmetic_replans_on_overdue": 19261,
+    "always_wait": 22124,
+    "always_rush": 95933,
+    "best_single_decision_in_hindsight": 19261,
+    "agent": 42897
+   }
+  },
+  "held-back F1-F3": {
+   "shortages cost half": {
+    "arithmetic_once": 3800,
+    "arithmetic_replans_on_overdue": 3800,
+    "always_wait": 4035,
+    "always_rush": 9275,
+    "best_single_decision_in_hindsight": 3800,
+    "agent": 4886
+   },
+   "rush premium 36%": {
+    "arithmetic_once": 6726,
+    "arithmetic_replans_on_overdue": 6726,
+    "always_wait": 7617,
+    "always_rush": 14562,
+    "best_single_decision_in_hindsight": 6726,
+    "agent": 8766
+   },
+   "cheap shortages, dear rush": {
+    "arithmetic_once": 3924,
+    "arithmetic_replans_on_overdue": 3924,
+    "always_wait": 4035,
+    "always_rush": 12772,
+    "best_single_decision_in_hindsight": 3924,
+    "agent": 8895
+   }
+  }
+ }
+}
