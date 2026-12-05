@@ -70,13 +70,22 @@ with tab_d:
     ep, run = eps[eid], runs[eid]
     st.caption(f"Day {ep['day']} · {ep['warehouse']} · {ep['product_id']} · supplier {ep['supplier_id']} "
                f"· order {ep['order_qty']} units")
+    if eid in rows:
+        r = rows[eid]
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Agent (simulated cost)", f"{r['agent']:,}")
+        m2.metric("Fixed rules, decided once", f"{r['arithmetic_once']:,}")
+        diff = round(100 * (r["arithmetic_once"] - r["agent"]) / r["arithmetic_once"]) if r["arithmetic_once"] else 0
+        m3.metric("Agent vs fixed rules", f"{diff}% lower" if diff > 0 else f"{-diff}% higher" if diff < 0 else "same")
     for msg, step in zip(ep["steps"], run["steps"]):
-        st.markdown(f"**Day +{msg['day']}: message from {msg['message']['from']}**")
-        st.markdown(f"> {msg['message']['text']}")
+        st.markdown(f"#### Day {msg['day']}: the supplier writes")
+        st.markdown(f'<div class="ui-card" style="font-size:1.15rem;font-style:italic;margin-bottom:10px">'
+                    f'"{ui.esc(msg["message"]["text"])}"<div style="font-size:0.8rem;font-style:normal;color:var(--muted)">'
+                    f'from {ui.esc(msg["message"]["from"])}</div></div>', unsafe_allow_html=True)
         kind, label = STATUS[step["status"]]
         choice = OPTION.get(step.get("option_id"), step.get("option_id") or "")
         st.markdown(f'<div class="ui-card">{ui.pill(label, kind)} <b>{ui.esc(choice)}</b>'
-                    f'<div style="margin-top:8px">{ui.esc(step["reason"])}</div></div>', unsafe_allow_html=True)
+                    f'<div style="margin-top:8px;font-size:1.05rem;line-height:1.5">{ui.esc(step["reason"])}</div></div>', unsafe_allow_html=True)
         if step.get("mandate_breaches"):
             st.caption("Why it asked: " + "; ".join(step["mandate_breaches"]))
         with st.expander("Drafted messages"):
@@ -84,8 +93,8 @@ with tab_d:
             st.markdown(f"**To outlets:** {step.get('outlet_message') or '-'}")
     if eid in rows:
         r = rows[eid]
-        ui.section("What it cost when the real arrival played out (Rs, extra cost + shortage + waste)")
-        st.markdown(ui.table(["Approach", "Total cost"], [[RULES[k], f"{r[k]:,}"] for k in RULES if k in r], right=(1,)),
+        ui.section("What it cost when the real arrival played out (simulated cost score: extra spend + shortage + waste)")
+        st.markdown(ui.table(["Approach", "Simulated cost"], [[RULES[k], f"{r[k]:,}"] for k in RULES if k in r], right=(1,)),
                     unsafe_allow_html=True)
 
 with tab_r:
@@ -93,8 +102,8 @@ with tab_r:
                        ("Held-back, with approved lessons", "_holdout_playbook")]:
         tot = js(D / "planner" / f"episode_results{tag}.json").get("total_cost_inr")
         if tot:
-            ui.section(label + " · total cost in Rs, lower is better")
-            st.markdown(ui.table(["Approach", "Total cost"], [[RULES[k], f"{tot[k]:,}"] for k in RULES if k in tot],
+            ui.section(label + " · simulated cost score, lower is better")
+            st.markdown(ui.table(["Approach", "Simulated cost"], [[RULES[k], f"{tot[k]:,}"] for k in RULES if k in tot],
                                  right=(1,)), unsafe_allow_html=True)
     st.caption("Each total is one run. The model can choose differently from run to run. Costs use the team's assumptions.")
 
