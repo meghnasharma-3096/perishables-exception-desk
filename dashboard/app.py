@@ -196,16 +196,15 @@ def extra(stem):
                     url_path=URLS.get(stem, stem.replace("_", "-").lower()))] if found else []
 
 
-start = st.Page(status_page, title="Start here", default=True)
+start = st.Page(status_page, title="Start here")
 about = st.Page(str(here / "forecast_sim.py"), title="Does it work?", url_path="forecast-simulation")
 control = st.Page(str(here / "control_room.py"), title="Control Room", url_path="control-room")
-planner = st.Page(str(here / "planner_room.py"), title="Planning desk", url_path="planning-desk")
+planner = st.Page(str(here / "planner_room.py"), title="Planning desk", url_path="planning-desk", default=True)
 approvals = [st.Page(SCREEN, title="Approvals", url_path="approvals")] if SCREEN.is_file() else []
 pages = {
-    "The idea": extra("Process_map"),
-    "Live demo": [planner, control] + approvals + extra("Audit_trail"),
-    "Results": [about] + extra("Case_library") + extra("Cost_and_speed") + extra("ROI_calculator"),
-    "Try it yourself": extra("What_if"),
+    "Demo": [planner],
+    "Single messages": extra("Process_map") + [control] + approvals + extra("Audit_trail"),
+    "More results": [about] + extra("Case_library") + extra("Cost_and_speed") + extra("ROI_calculator") + extra("What_if"),
     "About": [start],
 }
 pages = {k: v for k, v in pages.items() if v}
