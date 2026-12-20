@@ -197,7 +197,8 @@ def extra(stem):
 start = st.Page(status_page, title="Project status")
 about = st.Page(str(here / "forecast_sim.py"), title="Does it work?", url_path="forecast-simulation")
 control = st.Page(str(here / "control_room.py"), title="Control Room", url_path="control-room")
-planner = st.Page(str(here / "planner_room.py"), title="Planning desk", url_path="planning-desk", default=True)
+story = st.Page(str(here / "story.py"), title="The story", url_path="story", default=True)
+planner = st.Page(str(here / "planner_room.py"), title="Planning desk", url_path="planning-desk")
 approvals = [st.Page(SCREEN, title="Approvals", url_path="approvals")] if SCREEN.is_file() else []
 # The planning desk is the product. Everything from the first prototype and the project pages sits under "Others".
 groups = [
@@ -211,9 +212,9 @@ leftover = [st.Page(str(f), title=f.stem.split("_", 1)[-1].replace("_", " ")) fo
             if TITLES.get(f.stem.split("_", 1)[-1], f.stem.split("_", 1)[-1].replace("_", " ")) not in listed]
 if leftover:
     groups.append(("More", leftover))
-PAGES.update({p.title: p for _, items in groups for p in items} | {planner.title: planner})
+PAGES.update({p.title: p for _, items in groups for p in items} | {planner.title: planner, story.title: story})
 
-current = st.navigation([planner] + [p for _, items in groups for p in items], position="hidden")
+current = st.navigation([story, planner] + [p for _, items in groups for p in items], position="hidden")
 
 # Mark the current page in our own navigation (Streamlit does not tag a page link as current).
 st.markdown(f'<style>[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][href="{current.url_path}"] {{background:var(--side-active) !important;}}'
