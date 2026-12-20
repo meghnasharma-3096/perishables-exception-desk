@@ -27,13 +27,13 @@ RULES = {"agent": "Our agent", "arithmetic_once": "Fixed rules, decided once", "
 
 CSS = """<style>
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] {display:none !important;}
-[data-testid="stApp"], .stApp {background:#f6f7fb !important;}
+[data-testid="stApp"], .stApp {background:linear-gradient(#1e1b4b,#1e1b4b) top/100% 68px no-repeat, #f6f7fb !important;}
 [data-testid="stHeader"] {display:none !important;}
 [data-testid="stMainBlockContainer"], .block-container {max-width:none !important; padding:0 0 3rem !important;}
 [data-testid="stVerticalBlock"] {gap:16px;}
 [data-testid="stMarkdownContainer"] {margin:0;}
 .dx, .dx * {color:#1e293b;}
-[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > [data-testid="stTabs"] {margin-top:-3rem;}
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > [data-testid="stTabs"] {margin-top:calc(-3rem - 12px);}
 [role="tablist"] {background:#1e1b4b !important; padding:14px 24px !important; gap:6px !important; border:none !important; align-items:center;}
 .bdg {position:fixed; top:20px; right:24px; z-index:999; color:#a5b4fc !important; font-size:.82rem;}
 [role="tablist"]::before {content:"Exception Desk"; color:#fff; font-weight:700; font-size:1.05rem; margin-right:28px;}
@@ -95,7 +95,11 @@ CSS = """<style>
 div[class*="st-key-card"] {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:16px 20px;}
 .st-key-card_slide {border-top:4px solid #6366f1; padding-top:12px; min-height:113px;}
 .st-key-card_slide p {font-size:.85rem; color:#64748b;}
-[class*="st-key-card_p1"] {min-height:280px;} [class*="st-key-card_p1"] .k2 {font-weight:700; font-size:1.1rem;}
+.st-key-p1 {gap:12px !important;} .st-key-p1 [data-testid="stElementContainer"], .st-key-p1 [data-testid="stPageLink"] {width:100% !important;} .st-key-p1 a[data-testid="stPageLink-NavLink"] {display:flex !important;} .st-key-p1 [data-testid="stPageLink"], .st-key-p1 a[data-testid="stPageLink-NavLink"] {width:100%;}
+.st-key-p1 .hint {margin-top:8px;}
+.st-key-p1 a[data-testid="stPageLink-NavLink"] {background:#fff; box-shadow:0 0 0 1px #e2e8f0; border-radius:10px; padding:14px 16px; font-weight:600;}
+.st-key-p1 a[data-testid="stPageLink-NavLink"]:hover {box-shadow:0 0 0 2px #6366f1; background:#f5f6ff;}
+.st-key-p1 a[data-testid="stPageLink-NavLink"] p {font-size:1rem; font-weight:600;}
 [class*="st-key-card"] a[data-testid="stPageLink-NavLink"] {font-size:1rem; padding:8px 10px; border-radius:8px;} [class*="st-key-card"] a[data-testid="stPageLink-NavLink"]:hover {background:#eef2ff;}
 [data-testid="stExpander"] details {background:#fff; border:none !important; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0;}
 .st-key-cases {gap:8px !important;}
@@ -388,12 +392,13 @@ with t_p1:
     html('<div class="dx"><h1>Phase 1: the first prototype and project pages</h1></div>')
     groups = st.session_state.get("_p1") or []
     if groups:
-        cols = st.columns(len(groups), gap="medium")
-        for n, (col, (name, items)) in enumerate(zip(cols, groups)):
-            with col:
-                with st.container(key=f"card_p1_{n}"):
-                    html(f'<div class="dx"><div class="k2">{esc(name)}</div></div>')
-                    for pg in items:
-                        st.page_link(pg, label=pg.title)
+        with st.container(key="p1"):
+            for name, items in groups:
+                html(f'<div class="dx"><span class="hint">{esc(name)}</span></div>')
+                for r in range(0, len(items), 5):
+                    cols = st.columns(5, gap="small")
+                    for col, pg in zip(cols, items[r:r + 5]):
+                        with col:
+                            st.page_link(pg, label=pg.title, icon=":material/arrow_outward:")
     else:
         st.info("Open this page from the main app to see the earlier pages.")
