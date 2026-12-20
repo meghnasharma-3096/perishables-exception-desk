@@ -30,8 +30,9 @@ CSS = """<style>
 [data-testid="stApp"], .stApp {background:#f6f7fb !important;}
 [data-testid="stHeader"] {display:none !important;}
 [data-testid="stMainBlockContainer"], .block-container {max-width:none !important; padding:0 0 3rem !important;}
-[data-testid="stVerticalBlock"] {gap:.55rem;}
-.dx, .dx * {font-family:'Segoe UI',system-ui,-apple-system,sans-serif; color:#1e293b;}
+[data-testid="stVerticalBlock"] {gap:16px;}
+[data-testid="stMarkdownContainer"] {margin:0;}
+.dx, .dx * {color:#1e293b;}
 [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > [data-testid="stTabs"] {margin-top:-3rem;}
 [role="tablist"] {background:#1e1b4b !important; padding:14px 24px !important; gap:6px !important; border:none !important; align-items:center;}
 .bdg {position:fixed; top:20px; right:24px; z-index:999; color:#a5b4fc !important; font-size:.82rem;}
@@ -43,45 +44,63 @@ CSS = """<style>
 [data-baseweb="tab-highlight"], [data-baseweb="tab-border"] {display:none !important;}
 [data-testid="stAppViewContainer"], [data-testid="stMain"] {padding-top:0 !important;}
 [data-testid="stAppViewContainer"] > section, .stApp > div {padding-top:0 !important;}
-[role="tabpanel"] {padding:10px 24px 0 !important;}
-.dx h1 {font-size:1.3rem; font-weight:700; margin:4px 0 8px; padding:0;}
-.dx .sub {color:#64748b !important; margin-bottom:6px;}
-.st-key-detail [role="tablist"] {background:transparent !important; padding:0 !important; gap:4px !important; border-bottom:1px solid #e2e8f0 !important;}
-.st-key-detail [role="tablist"]::before, .st-key-detail [role="tablist"]::after {content:none;}
-.st-key-detail [role="tab"] {border-radius:0 !important; padding:8px 10px !important;}
-.st-key-detail [role="tab"] p {color:#64748b !important; font-size:.88rem !important;}
-.st-key-detail [role="tab"][aria-selected="true"] {background:transparent !important; box-shadow:inset 0 -3px 0 #6366f1;}
-.st-key-detail [role="tab"][aria-selected="true"] p {color:#4338ca !important;}
-.st-key-detail [role="tabpanel"] {padding:10px 0 0 !important;}
-.kp {display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:6px 0 2px;}
-.kp.three {grid-template-columns:repeat(3,1fr);}
-.k {background:#fff; border-radius:12px; padding:12px 18px; box-shadow:0 0 0 1px #e2e8f0; border-top:4px solid var(--c);}
-.k small {display:block; color:#64748b !important; font-size:.82rem;} .k b {font-size:1.7rem; font-weight:700;} .k i {display:block; font-style:normal; color:#64748b !important; font-size:.82rem;}
+[role="tabpanel"] {padding:16px 24px 0 !important;}
+.dx h1 {font-size:1.4rem; font-weight:700; margin:0; padding:0; line-height:1.3;}
+.dx .sub {color:#64748b !important; font-size:.85rem;}
+.st-key-card_detail [role="tablist"] {background:transparent !important; padding:0 !important; gap:4px !important; border-bottom:1px solid #e2e8f0 !important;}
+.st-key-card_detail [role="tablist"]::before, .st-key-card_detail [role="tablist"]::after {content:none;}
+.st-key-card_detail [role="tab"] {border-radius:0 !important; padding:8px 10px !important;}
+.st-key-card_detail [role="tab"] p {color:#64748b !important; font-size:.88rem !important;}
+.st-key-card_detail [role="tab"][aria-selected="true"] {background:transparent !important; box-shadow:inset 0 -3px 0 #6366f1;}
+.st-key-card_detail [role="tab"][aria-selected="true"] p {color:#4338ca !important;}
+.st-key-card_detail [role="tabpanel"] {padding:10px 0 0 !important;}
+/*K*/.kp {display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:0;}
+.kp.three {grid-template-columns:repeat(3,1fr);} .kp.two {grid-template-columns:repeat(2,1fr);} .kp.auto {grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+.k {background:#fff; border-radius:12px; padding:14px 20px; box-shadow:0 0 0 1px #e2e8f0; border-top:4px solid var(--c);}
+.k small {display:block; color:#64748b !important; font-size:.85rem;} .k b {display:block; font-size:1.8rem; font-weight:700; line-height:1.3;} .k i {display:block; font-style:normal; color:#64748b !important; font-size:.85rem;}
 .g {--c:#16a34a;} .g b {color:#15803d !important;} .a {--c:#f59e0b;} .a b {color:#b45309 !important;} .p {--c:#6366f1;}
-.hint {display:inline-block; background:#eef2ff; color:#4338ca !important; padding:3px 11px; border-radius:99px; font-size:.82rem; font-weight:600; margin-bottom:6px;}
+.hint {display:inline-block; background:#eef2ff; color:#4338ca !important; padding:4px 12px; border-radius:99px; font-size:.85rem; font-weight:600;}
 .dh h2 {font-size:1.15rem; margin:0; padding:0;} .dh p {color:#64748b !important; margin:2px 0 0;}
-.steps {display:flex; gap:6px; align-items:center; margin:12px 0;}
-.stp {flex:1; text-align:center; background:#f8fafc; border-radius:10px; padding:7px 2px; font-size:.78rem; color:#475569 !important; box-shadow:inset 0 0 0 1px #e2e8f0;}
-.stp span {display:block; font-size:1.2rem;} .stp.on {background:#e0e7ff; font-weight:700; color:#312e81 !important;} .ar {color:#94a3b8 !important;}
-.opt {display:grid; grid-template-columns:150px 1fr 62px; gap:10px; align-items:center; padding:7px 10px; border-radius:8px;}
+.steps {display:flex; gap:8px; align-items:center; margin:0;}
+.stp {flex:1; text-align:center; background:#f8fafc; border-radius:10px; padding:8px 4px; font-size:.85rem; color:#475569 !important; box-shadow:inset 0 0 0 1px #e2e8f0;}
+.stp span {display:block; font-size:1.5rem; line-height:1.4;} .stp.on {background:#e0e7ff; font-weight:700; color:#312e81 !important;} .ar {color:#94a3b8 !important;}
+.opt {display:grid; grid-template-columns:170px 1fr 70px; gap:12px; align-items:center; padding:8px 12px; border-radius:8px;}
 .opt .tr {height:12px; background:#f1f5f9; border-radius:6px; overflow:hidden;} .opt .tr i {display:block; height:12px; border-radius:6px; background:#cbd5e1;}
 .opt.pick {background:#f0fdf4;} .opt.pick .tr i {background:#16a34a;} .opt.pick * {color:#166534 !important; font-weight:700;} .opt .v {text-align:right; font-variant-numeric:tabular-nums; font-weight:600;}
-.ev {display:grid; grid-template-columns:54px 1fr; gap:10px; padding:10px 0; border-bottom:1px solid #eef2f7;}
-.ev small {color:#6366f1 !important; font-weight:700; text-transform:uppercase; font-size:.72rem; letter-spacing:.06em; padding-top:3px;}
-.ev .q {font-size:1rem;} .tag {display:inline-block; font-size:.78rem; font-weight:600; padding:2px 9px; border-radius:99px; background:#dcfce7; color:#166534 !important; margin-right:8px;}
+.ev {display:grid; grid-template-columns:56px 1fr; gap:12px; padding:12px 0; border-bottom:1px solid #eef2f7;}
+.ev small {color:#6366f1 !important; font-weight:700; text-transform:uppercase; font-size:.85rem; letter-spacing:.04em; padding-top:2px;}
+.ev .q {font-size:1rem;} .tag {display:inline-block; font-size:.85rem; font-weight:600; padding:2px 9px; border-radius:99px; background:#dcfce7; color:#166534 !important; margin-right:8px;}
 .tag.w {background:#fef3c7; color:#92400e !important;}
 .chk div {padding:6px 0; border-bottom:1px solid #eef2f7;} .ok {color:#16a34a !important; font-weight:700; margin-right:8px;} .no {color:#dc2626 !important; font-weight:700; margin-right:8px;}
-.row {display:grid; grid-template-columns:260px 1fr 110px; gap:14px; align-items:center; padding:7px 0;}
+.row {display:grid; grid-template-columns:260px 1fr 120px; gap:16px; align-items:center; padding:8px 0;}
 .lane {position:relative; height:12px; background:#f1f5f9; border-radius:3px;} .lane:before {content:''; position:absolute; left:50%; top:-2px; bottom:-2px; width:1px; background:#64748b;}
-.lane i {position:absolute; top:2px; height:8px; border-radius:2px;} .row .pc {text-align:right; font-weight:600; font-size:.9rem;}
-.lg {display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
-.les {min-height:230px; font-size:1.05rem; background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:14px 16px;}
-.les small {color:#64748b !important;} .les p {margin:6px 0 0;}
-.mg {display:grid; grid-template-columns:repeat(3,1fr); gap:14px;} .mc {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:20px 24px; border-top:4px solid var(--c); min-height:300px;} .mc .k2 {font-weight:700; font-size:1.25rem; margin-bottom:10px;} .mc ul {margin:0; padding-left:18px;} .mc li {padding:9px 0; font-size:1.08rem;} .mc.a1 {--c:#16a34a;} .mc.a2 {--c:#f59e0b;} .mc.a3 {--c:#dc2626;}
+.lane i {position:absolute; top:2px; height:8px; border-radius:2px;} .row .pc {text-align:right; font-weight:600;}
+.lg {display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+.les {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:16px 20px; line-height:1.55;}
+.lh {display:flex; gap:10px; align-items:center; margin-bottom:8px;} .lh small, .les .by {color:#64748b !important; font-size:.85rem;} .les .by {display:block; margin-top:12px;} .les p {margin:0;}
+.mg {display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+.mc {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:16px 20px; border-top:4px solid var(--c); min-height:280px;}
+.mc .k2 {font-weight:700; font-size:1.2rem; margin-bottom:8px;} .mc ul {margin:0; padding-left:20px;} .mc li {padding:8px 0;}
+.mc.a1 {--c:#16a34a;} .mc.a2 {--c:#f59e0b;} .mc.a3 {--c:#dc2626;}
+.card {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:8px 20px;}
+div[class*="st-key-card"] {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:16px 20px;}
+.st-key-card_slide {border-top:4px solid #6366f1; padding-top:12px; min-height:113px;}
+.st-key-card_slide p {font-size:.85rem; color:#64748b;}
+[class*="st-key-card_p1"] {min-height:280px;} [class*="st-key-card_p1"] .k2 {font-weight:700; font-size:1.1rem;}
+[class*="st-key-card"] a[data-testid="stPageLink-NavLink"] {font-size:1rem; padding:8px 10px; border-radius:8px;} [class*="st-key-card"] a[data-testid="stPageLink-NavLink"]:hover {background:#eef2ff;}
+[data-testid="stExpander"] details {background:#fff; border:none !important; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0;}
+.st-key-cases {gap:8px !important;}
+.st-key-cases button {width:100%; background:#fff !important; border:none !important; box-shadow:0 0 0 1px #e2e8f0 !important; border-radius:10px !important; padding:9px 14px !important; min-height:0 !important;}
+.st-key-cases button > div {justify-content:flex-start !important; width:100%;}
+.st-key-cases button [data-testid="stMarkdownContainer"], .st-key-cases button p {text-align:left !important; width:100%;}
+.st-key-cases button p {font-weight:500; color:#1e293b !important;}
+.st-key-cases button:hover {box-shadow:0 0 0 2px #6366f1 !important; background:#f5f6ff !important;}
+.st-key-cases button[data-testid="stBaseButton-primary"] {background:#e0e7ff !important; box-shadow:0 0 0 2px #6366f1 !important;}
+.st-key-cases button[data-testid="stBaseButton-primary"] p {font-weight:700; color:#312e81 !important;}
 .paper {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:6px 20px 16px;}
 .cl {display:grid; grid-template-columns:130px 1fr; gap:10px; padding:12px 0; border-bottom:1px solid #eef2f7;} .cl .k2 {font-weight:700;}
 .cl.a1 .k2 {color:#15803d !important;} .cl.a2 .k2 {color:#b45309 !important;} .cl.a3 .k2 {color:#dc2626 !important;}
-.sign {margin-top:18px; color:#64748b !important; font-size:.85rem;}
+.sign {margin-top:16px; color:#64748b !important; font-size:.85rem;}
 .foot {margin:18px 24px 0; color:#64748b !important; font-size:.8rem;}
 </style>"""
 
@@ -150,37 +169,42 @@ usd = js(D / "planner" / "episode_results.json").get("model_cost_usd", 0)
 
 html(CSS)
 html('<div class="dx"><div class="bdg">Invented data · costs are simulated points</div></div>')
-t_ant, t_dec, t_res, t_learn, t_man = st.tabs(["Anticipate", "Decide and coordinate", "Results", "Learn", "The mandate"])
+t_ant, t_dec, t_res, t_learn, t_man, t_p1 = st.tabs(["Anticipate", "Decide and coordinate", "Results", "Learn", "The mandate", "Phase 1 pages"])
 
 # ======================================================= Anticipate
 with t_ant:
     html('<div class="dx"><h1>What could go wrong this week</h1></div>')
     cs, ck = st.columns([1, 2.6], gap="medium")
     with cs:
-        today = st.slider("Pretend today is day", 1, 50, 8)
+        with st.container(key="card_slide"):
+            today = st.slider("Pretend today is day", 1, 50, 8)
     w = warnings(WORLD, REF, today)
     coming = sorted([x for x in w if x["kind"] != "unreliable_estimates"], key=lambda x: (x["event_day"], x["kind"]))
     habits = [x for x in w if x["kind"] == "unreliable_estimates"]
     spikes = len({(x["event_day"], x["product"]) for x in coming if x["kind"] == "demand_spike"})
     risks = len({(x["event_day"], x["product"]) for x in coming if x["kind"] == "supply_risk"})
     with ck:
-        html(kpis([("Demand spikes", str(spikes), "ahead", "a"), ("Supply risks", str(risks), "ahead", "a" if risks else "g"),
-                   ("Late suppliers", str(len(habits)), "buffer added", "p")], "three"))
+        html(kpis([("Demand spikes", str(spikes), "coming up", "a" if spikes else "g"), ("Supply risks", str(risks), "coming up" if risks else "none coming", "a" if risks else "g"),
+                   ("Late suppliers", str(len(habits)), "agent adds a buffer", "p")], "three"))
     if coming:
-        df = pd.DataFrame([{"Warning": ("📈 Demand spike" if x["kind"] == "demand_spike" else "⚠️ Supply risk"), "Event": x.get("event", ""),
-                            "Product": x["product"].title(), "Warehouse": x["warehouse"], "Extra units": x.get("extra_units"),
-                            "Order by day": x["order_by_day"], "Cost if we react late": x.get("cost_if_we_react_late_inr")} for x in coming])
-        st.dataframe(df, hide_index=True, use_container_width=True, height=36 * len(df) + 44, column_config={"Cost if we react late": st.column_config.NumberColumn(format="localized")})
+        grp = {}
+        for x in coming:
+            g = grp.setdefault((x["kind"], x.get("event", ""), x["event_day"], x["product"]), {"wh": [], "u": 0, "c": 0, "by": x["order_by_day"]})
+            g["wh"].append(x["warehouse"]); g["u"] += x.get("extra_units") or 0; g["c"] += x.get("cost_if_we_react_late_inr") or 0; g["by"] = min(g["by"], x["order_by_day"])
+        df = pd.DataFrame([{"Warning": ("📈 Demand spike" if k[0] == "demand_spike" else "⚠️ Supply risk"), "Event": k[1], "Event day": k[2], "Product": k[3].title(),
+                            "Warehouses": ", ".join(sorted(g["wh"])), "Extra units": g["u"] or None, "Order by day": g["by"], "Cost if we react late": g["c"] or None} for k, g in grp.items()])
+        st.dataframe(df, hide_index=True, use_container_width=True, height=35 * (len(df) + 1) + 3,
+                     column_config={"Cost if we react late": st.column_config.NumberColumn(format="localized")})
     else:
         st.info("Nothing on the calendar for the next seven days.")
     if habits:
         import re as _re
         def _plus(t):
             m = _re.search(r"about (\d+) more", t)
-            return f"+{m.group(1)} day(s) buffer" if m else t
+            n = int(m.group(1)) if m else 0
+            return f"+{n} day{'s' if n != 1 else ''}" if m else "buffer added"
         html('<div class="dx"><span class="hint">Suppliers who run late</span></div>')
-        st.dataframe(pd.DataFrame([{"Supplier": x["supplier"], "Agent adds": _plus(x["suggested_action"])} for x in habits]),
-                     hide_index=True, use_container_width=True, height=36 * len(habits) + 44)
+        html(kpis([(f"Supplier {x['supplier']}", _plus(x["suggested_action"]), "buffer the agent adds", "p") for x in habits], "auto"))
 
 # ======================================================= Decide and coordinate
 with t_dec:
@@ -191,24 +215,27 @@ with t_dec:
                ("Kept aside cases", f"{pp.get('_holdout', 0)}% cheaper", "never tuned on · 3 cases", "g"),
                ("Agent did worse", f"{len(lost)} of {len(IDS)}", ", ".join(TITLE[i] for i in lost), "a"),
                ("Model cost", f"${usd:.3f}" if isinstance(usd, (int, float)) else "about $0.02", "all practice cases", "p")]))
-    left, right = st.columns([1.3, 1], gap="medium")
+    left, right = st.columns([1, 1.5], gap="medium")
+    cur = st.session_state.get("case") if st.session_state.get("case") in IDS else ("E8" if "E8" in IDS else IDS[0])
     with left:
-        html('<div class="dx"><span class="hint">👆 Tick a case to see what happened</span></div>')
-        df = pd.DataFrame([{"": ICON.get(EPS[i]["product_id"], ""), "Case": TITLE[i] + (" · kept aside" if i in R2 else ""), "Supplier": EPS[i]["supplier_id"],
-                            "Day 0": "✅ Handled" if RUNS[i]["steps"][0]["status"] == "act" else "🟡 Checked first",
-                            "Agent cost": ROWS[i]["agent"], "Fixed rules": ROWS[i]["arithmetic_once"], "Change": say(ROWS[i])} for i in IDS])
-        sel = st.dataframe(df, hide_index=True, use_container_width=True, height=35 * len(df) + 48, on_select="rerun", selection_mode="single-row", key="cases",
-                           column_config={"": st.column_config.TextColumn(width=36), "Agent cost": st.column_config.NumberColumn(format="localized"),
-                                          "Fixed rules": st.column_config.NumberColumn(format="localized")})
-    rows_sel = sel.selection.rows
-    eid = IDS[rows_sel[0]] if rows_sel else ("E8" if "E8" in IDS else IDS[0])
+        html('<div class="dx"><span class="hint">👆 Click a case to open it</span></div>')
+        with st.container(key="cases"):
+            for i in IDS:
+                c = change(ROWS[i])
+                dot = "🟢" if c > 0 else "🔴" if c < 0 else "⚪"
+                first = "" if RUNS[i]["steps"][0]["status"] == "act" else " · ✋ checked first"
+                label = f"{ICON.get(EPS[i]['product_id'], '')} {TITLE[i]}{' · kept aside' if i in R2 else ''} · {dot} {say(ROWS[i])}{first}"
+                if st.button(label, key=f"c_{i}", type="primary" if i == cur else "secondary", use_container_width=True):
+                    st.session_state["case"] = i
+                    st.rerun()
+    eid = cur
     ep, run, row = EPS[eid], RUNS[eid], ROWS[eid]
     with right:
-        with st.container(border=True, key="detail"):
+        with st.container(key="card_detail"):
             html(f'<div class="dx"><div class="dh"><h2>{ICON.get(ep["product_id"], "")} {esc(TITLE[eid])}</h2>'
                  f'<p>{esc(ep["product_id"].title())} · Supplier {esc(ep["supplier_id"])} · {ep["order_qty"]} units · {esc(ep["warehouse"])}</p></div>'
-                 '<div class="steps"><div class="stp"><span>✉️</span>Supplier writes</div><div class="ar">›</div><div class="stp on"><span>🧠</span>Agent decides</div>'
-                 '<div class="ar">›</div><div class="stp"><span>📨</span>Notes drafted</div><div class="ar">›</div><div class="stp"><span>📦</span>Delivered</div></div></div>')
+                 '<div class="steps"><div class="stp"><span>💬</span>Supplier writes</div><div class="ar">›</div><div class="stp on"><span>🧠</span>Agent decides</div>'
+                 '<div class="ar">›</div><div class="stp"><span>✍️</span>Notes drafted</div><div class="ar">›</div><div class="stp"><span>📦</span>Delivered</div></div></div>')
             p1, p2, p3, p4 = st.tabs(["What happened", "Options compared", "Rules check", "Cost"])
             with p1:
                 out = ""
@@ -234,7 +261,7 @@ with t_dec:
                         pick = oid == s0.get("option_id")
                         h += (f'<div class="opt{" pick" if pick else ""}"><div>{"✓ " if pick else ""}{esc(OPTION.get(oid, oid))}</div>'
                               f'<div class="tr"><i style="width:{v / mx * 100:.0f}%"></i></div><div class="v">{v:,}</div></div>')
-                    html(f'<div class="dx">{h}<div class="sub" style="margin-top:8px;font-size:.82rem">Day 0 cost of each option. ✓ is what the agent chose.</div></div>')
+                    html(f'<div class="dx">{h}<div class="sub" style="margin-top:8px">Day 0 cost of each option. ✓ is what the agent chose.</div></div>')
                 else:
                     st.caption("Option costs are not available for this case.")
             with p3:
@@ -250,8 +277,8 @@ with t_dec:
                 c = run.get("cost", {})
                 sh = c.get("units_short", {})
                 arr = ep.get("truth", {}).get("actual_arrival_day")
-                html(kpis([("Agent", f"{row['agent']:,}", "simulated cost", "g" if change(row) >= 0 else "a"), ("Fixed rules", f"{row['arithmetic_once']:,}", "decided once", "p")], "") .replace("repeat(4,1fr)", "repeat(2,1fr)")
-                     + f'<div class="dx"><div class="sub" style="margin-top:10px">{say(row)} than fixed rules. '
+                html(kpis([("Agent", f"{row['agent']:,}", "simulated cost", "g" if change(row) >= 0 else "a"), ("Fixed rules", f"{row['arithmetic_once']:,}", "decided once", "p")], "two")
+                     + f'<div class="dx"><div class="sub" style="margin-top:12px">{say(row)} than fixed rules. '
                        f'{"Delivery arrived day " + str(arr) if arr is not None else "Part of the order was rejected"}. '
                        f'Units short {sh.get("A", 0)} / {sh.get("B", 0)} / {sh.get("C", 0)}. Expired {c.get("units_expired", 0)}.</div></div>')
 
@@ -269,7 +296,7 @@ with t_res:
         bar = (f'<i style="right:50%;width:{abs(c) / mx * 50:.1f}%;background:#16a34a"></i>' if c > 0 else f'<i style="left:50%;width:{abs(c) / mx * 50:.1f}%;background:#dc2626"></i>')
         col = "#15803d" if c > 0 else "#dc2626" if c < 0 else "#64748b"
         h += f'<div class="row"><div>{ICON.get(EPS[i]["product_id"], "")} {esc(TITLE[i])}{" · kept aside" if i in R2 else ""}</div><div class="lane">{bar}</div><div class="pc" style="color:{col} !important">{say(ROWS[i])}</div></div>'
-    html(f'<div class="dx"><div>{h}<div class="sub" style="font-size:.82rem">Left of the line: agent cheaper. Right: dearer.</div></div></div>')
+    html(f'<div class="dx"><div class="card">{h}</div><div class="sub" style="margin-top:8px">Left of the line: agent cheaper. Right: dearer.</div></div>')
     sens = js(D / "planner" / "sensitivity.json").get("sets", {})
     if sens:
         with st.expander("What if our cost assumptions are wrong?"):
@@ -288,14 +315,15 @@ with t_res:
 # ======================================================= Learn
 with t_learn:
     html('<div class="dx"><h1>What the agent learned, and who approved it</h1></div>')
-    html('<div class="dx"><div class="steps"><div class="stp"><span>📝</span>Case ends</div><div class="ar">›</div><div class="stp"><span>💡</span>Agent proposes a lesson</div>'
+    html('<div class="dx"><div class="steps"><div class="stp"><span>🏁</span>Case ends</div><div class="ar">›</div><div class="stp"><span>💡</span>Agent proposes a lesson</div>'
          '<div class="ar">›</div><div class="stp"><span>🧑‍💼</span>Manager approves</div><div class="ar">›</div><div class="stp on"><span>🎓</span>Agent uses it</div></div></div>')
     pb = js(D / "playbook.json")
     h = ""
     for l in pb.get("lessons", []):
         ok = l["status"] == "approved"
-        h += (f'<div class="les"><span class="tag{"" if ok else " w"}">{"Approved" if ok else l["status"].title()}</span><small>{esc(l["id"])} · from {esc(l["from_episode"])} · '
-              f'{esc(l.get("decided_by") or "waiting")}</small><p>{esc(l["text"])}</p></div>')
+        h += (f'<div class="les"><div class="lh"><span class="tag{"" if ok else " w"}" style="margin:0">{"Approved" if ok else l["status"].title()}</span>'
+              f'<small>{esc(l["id"])} · from {esc(l["from_episode"])}</small></div><p>{esc(l["text"])}</p>'
+              f'<span class="by">{esc(l.get("decided_by") or "Waiting for approval")}</span></div>')
     html(f'<div class="dx"><div class="lg">{h}</div></div>')
     k = tot.get("_holdout", {}).get("agent")
     if k:
@@ -315,3 +343,17 @@ with t_man:
          '<div class="mc a3"><div class="k2">⛔ Never does</div><ul><li>Payments</li><li>Bank detail changes</li><li>New suppliers</li><li>Contract changes</li></ul></div></div>'
          '<div class="sign">Signed by the Planning Manager. Synthetic mandate, a real company sets its own.</div></div>')
 
+# ======================================================= Phase 1 pages
+with t_p1:
+    html('<div class="dx"><h1>Phase 1: the first prototype and project pages</h1></div>')
+    groups = st.session_state.get("_p1") or []
+    if groups:
+        cols = st.columns(len(groups), gap="medium")
+        for n, (col, (name, items)) in enumerate(zip(cols, groups)):
+            with col:
+                with st.container(key=f"card_p1_{n}"):
+                    html(f'<div class="dx"><div class="k2">{esc(name)}</div></div>')
+                    for pg in items:
+                        st.page_link(pg, label=pg.title)
+    else:
+        st.info("Open this page from the main app to see the earlier pages.")

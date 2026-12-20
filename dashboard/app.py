@@ -224,6 +224,7 @@ st.markdown(f'<style>[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink
 with st.sidebar:
     st.markdown('<div class="brand"><div class="logo">E</div><div><div class="name">Exception Desk</div>'
                 '<div class="tag">Perishables planning agent</div></div></div><div class="navlabel">Product</div>', unsafe_allow_html=True)
+    st.page_link(desk, label="Exception Desk", icon=":material/home:")
     st.page_link(planner, label="Planning desk", icon=":material/space_dashboard:")
     with st.expander("Others", expanded=current.title != planner.title):
         for name, items in groups:
@@ -233,4 +234,5 @@ with st.sidebar:
     st.markdown('<div style="height:14px"></div>', unsafe_allow_html=True)
     st.toggle("Dark mode", key="theme_dark")
     st.markdown('<div class="side-foot">All data is simulated. Decisions shown come from real logged model runs.</div>', unsafe_allow_html=True)
+st.session_state["_p1"] = groups + [("Earlier designs of this page", [story, planner])]
 current.run()
