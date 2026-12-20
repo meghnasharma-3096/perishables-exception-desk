@@ -75,9 +75,18 @@ CSS = """<style>
 .row {display:grid; grid-template-columns:260px 1fr 120px; gap:16px; align-items:center; padding:8px 0;}
 .lane {position:relative; height:12px; background:#f1f5f9; border-radius:3px;} .lane:before {content:''; position:absolute; left:50%; top:-2px; bottom:-2px; width:1px; background:#64748b;}
 .lane i {position:absolute; top:2px; height:8px; border-radius:2px;} .row .pc {text-align:right; font-weight:600;}
-.lg {display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
-.les {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:16px 20px; line-height:1.55;}
-.lh {display:flex; gap:10px; align-items:center; margin-bottom:8px;} .lh small, .les .by {color:#64748b !important; font-size:.85rem;} .les .by {display:block; margin-top:12px;} .les p {margin:0;}
+.lst {display:grid; gap:16px;}
+.les {display:grid; grid-template-columns:52px 1fr; gap:16px; background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:16px 20px; line-height:1.55;}
+.lid {width:44px; height:44px; border-radius:12px; background:#e0e7ff; color:#3730a3 !important; font-weight:700; display:flex; align-items:center; justify-content:center;}
+.les p {margin:0 0 12px;}
+.chips {display:flex; flex-wrap:wrap; gap:8px;} .chip {background:#f1f5f9; color:#475569 !important; font-size:.85rem; padding:3px 10px; border-radius:99px;}
+.chip.okc {background:#dcfce7; color:#166534 !important; font-weight:600;} .chip.wc {background:#fef3c7; color:#92400e !important;}
+.card.pad {padding:16px 20px; margin-bottom:0;} .card .k2 {font-weight:700; font-size:1.1rem; margin-bottom:12px;}
+.tl {position:relative; display:grid; grid-template-columns:1fr !important; gap:16px; padding-left:4px;}
+.tl:before {content:''; position:absolute; left:17px; top:18px; bottom:18px; width:2px; background:#c7d2fe;}
+.tl > div {position:relative; display:flex; gap:14px; align-items:center;}
+.tl b {width:28px; height:28px; border-radius:50%; background:#4f46e5; color:#fff !important; display:flex; align-items:center; justify-content:center; font-size:.85rem; flex:none; z-index:1;}
+.qt {border-left:3px solid #6366f1; padding:2px 0 2px 14px; margin-bottom:12px;} .qt small {color:#6366f1 !important; font-weight:700; font-size:.85rem;} .qt p {margin:4px 0 0; line-height:1.55;}
 .mg {display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
 .mc {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:16px 20px; border-top:4px solid var(--c); min-height:280px;}
 .mc .k2 {font-weight:700; font-size:1.2rem; margin-bottom:8px;} .mc ul {margin:0; padding-left:20px;} .mc li {padding:8px 0;}
@@ -314,22 +323,53 @@ with t_res:
 
 # ======================================================= Learn
 with t_learn:
+    import re as _re2
+    from datetime import datetime
     html('<div class="dx"><h1>What the agent learned, and who approved it</h1></div>')
-    html('<div class="dx"><div class="steps"><div class="stp"><span>🏁</span>Case ends</div><div class="ar">›</div><div class="stp"><span>💡</span>Agent proposes a lesson</div>'
-         '<div class="ar">›</div><div class="stp"><span>🧑‍💼</span>Manager approves</div><div class="ar">›</div><div class="stp on"><span>🎓</span>Agent uses it</div></div></div>')
     pb = js(D / "playbook.json")
-    h = ""
-    for l in pb.get("lessons", []):
-        ok = l["status"] == "approved"
-        h += (f'<div class="les"><div class="lh"><span class="tag{"" if ok else " w"}" style="margin:0">{"Approved" if ok else l["status"].title()}</span>'
-              f'<small>{esc(l["id"])} · from {esc(l["from_episode"])}</small></div><p>{esc(l["text"])}</p>'
-              f'<span class="by">{esc(l.get("decided_by") or "Waiting for approval")}</span></div>')
-    html(f'<div class="dx"><div class="lg">{h}</div></div>')
+    les = pb.get("lessons", [])
+    by_agent = sum(1 for l in les if "agent" in l.get("proposed_by", "").lower())
     k = tot.get("_holdout", {}).get("agent")
-    if k:
-        html(kpis([("Lessons approved", str(len(pb.get("lessons", []))), "by the Planning Manager", "g"),
-                   ("Kept aside cost with lessons", f"{k:,}", "agent, 3 cases", "p"),
-                   ("Change in that total", "none", "the lessons did not move it", "a")], "three"))
+    html(kpis([("Lessons in the playbook", str(len([l for l in les if l["status"] == "approved"])), "all approved by a person", "g"),
+               ("Proposed by the agent", str(by_agent), "after reviewing a case", "p"),
+               ("Written by the manager", str(len(les) - by_agent), "added by hand", "p"),
+               ("Kept aside cost with lessons", f"{k:,}" if k else "n/a", "same total as without them", "a")]))
+
+    def day(t):
+        try:
+            d = datetime.fromisoformat(t)
+            return f"{d.day} {d:%b %Y}"
+        except Exception:
+            return ""
+
+    quotes = []
+    for i in IDS:
+        if i in R2:
+            for m, st_ in zip(EPS[i]["steps"], RUNS[i]["steps"]):
+                for sent in _re2.split(r"(?<=[.!?])\s+", st_.get("reason", "")):
+                    if "playbook" in sent.lower():
+                        quotes.append((i, m["day"], sent.strip()))
+    left, right = st.columns([1.25, 1], gap="medium")
+    with left:
+        h = ""
+        for l in les:
+            ok = l["status"] == "approved"
+            who = "Written by the Planning Manager" if "agent" not in l.get("proposed_by", "").lower() else "Proposed by the agent"
+            h += (f'<div class="les"><div class="lid">{esc(l["id"])}</div><div><p>{esc(l["text"])}</p>'
+                  f'<div class="chips"><span class="chip">From {esc(TITLE.get(l["from_episode"], l["from_episode"]))}</span><span class="chip">{who}</span>'
+                  f'<span class="chip {"okc" if ok else "wc"}">{"Approved" if ok else l["status"].title()} · {esc(l.get("decided_by") or "waiting")}'
+                  f'{" · " + day(l.get("decided_on", "")) if ok else ""}</span></div></div></div>')
+        html(f'<div class="dx"><div class="lst">{h}</div></div>')
+    with right:
+        html('<div class="dx"><div class="card pad"><div class="k2">How a lesson reaches the agent</div><div class="tl">'
+             '<div><b>1</b><div>A case ends</div></div>'
+             '<div><b>2</b><div>The agent reviews it and proposes one lesson</div></div>'
+             '<div><b>3</b><div>The Planning Manager approves or rejects it</div></div>'
+             '<div><b>4</b><div>Only approved lessons reach the agent</div></div></div></div></div>')
+        if quotes:
+            q = "".join(f'<div class="qt"><small>{esc(TITLE[i])} · day {d}</small><p>“{esc(t)}”</p></div>' for i, d, t in quotes[:2])
+            html(f'<div class="dx"><div class="card pad"><div class="k2">The agent using the playbook</div>{q}'
+                 '<div class="sub">From logged runs on the three kept aside cases.</div></div></div>')
 
 # ======================================================= The mandate
 with t_man:
