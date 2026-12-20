@@ -45,6 +45,15 @@ CSS = """<style>
 .pd-flow .s.hi {background:var(--accent); color:#fff; border-color:var(--accent);}
 .pd-flow .a {color:var(--muted); font-weight:700;}
 .pd-list {margin:8px 0 0 18px; padding:0; line-height:1.6;}
+.st-key-inbox [role="radiogroup"] {gap:1px !important;}
+.st-key-inbox label[data-testid="stRadioOption"] {width:100%; padding:7px 10px; border-radius:8px; cursor:pointer; margin:0 !important;}
+.st-key-inbox label[data-testid="stRadioOption"]:hover {background:var(--soft);}
+.st-key-inbox label[data-selected="true"] {background:var(--accent-soft);}
+.st-key-inbox label[data-testid="stRadioOption"] > div > div:first-child {display:none !important;}
+.st-key-inbox label[data-testid="stRadioOption"] p {font-size:.9rem; line-height:1.3;}
+.st-key-inbox label[data-selected="true"] p {color:var(--accent) !important; font-weight:650;}
+.pd-draft {display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); font-size:.88rem; line-height:1.5;}
+.pd-draft .k {font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:3px;}
 </style>"""
 
 
@@ -86,20 +95,12 @@ def _lower(r):
     return round(100 * (c["arithmetic_once"] - c["agent"]) / c["arithmetic_once"]) if c.get("arithmetic_once") else None
 
 
-stats = []
-if _lower(_prac) is not None and _lower(_hold) is not None:
-    stats = [(f"{_lower(_prac)}%", f"lower simulated cost than fixed rules, {_prac['episodes']} practice episodes"),
-             (f"{_lower(_hold)}%", f"lower on {_hold['episodes']} held-back episodes it was never tuned on"),
-             (str(sum(1 for l in playbook.get("lessons", []) if l.get("status") == "approved")), "lessons, each approved by a person before use")]
-ui.banner("A simulated perishables distributor", "Planning desk",
-          "When a supplier is late, rejects a batch or cancels, the agent works out the options, picks one, and drafts the messages. "
-          "It acts alone only inside limits that a named Planning Manager signs.", stats, badge="Synthetic data, real model runs",
-          fine="Costs are a simulated score from our stated assumptions, not real money. Every decision shown is from a logged run of the agent.")
-ui.stages([("Anticipate", "Spot trouble a week ahead from the calendar, supplier history and forecast."),
-           ("Decide", "Weigh costed options against what the numbers miss and pick one."),
-           ("Coordinate", "Draft the supplier and outlet messages. Ask a person if the mandate says so."),
-           ("Learn", "Propose a lesson after each episode. A person approves it before use.")])
-tab_a, tab_d, tab_r, tab_l, tab_m = st.tabs(["Anticipate", "Decide and coordinate", "Results", "Learn", "The mandate"])
+html('<div class="ph"><div><div class="ph-t">Planning desk</div>'
+     '<div class="ph-s">What the agent did when suppliers ran into trouble. Every case is replayed from a saved run of the agent on made-up data. '
+     'Costs are simulated points, not rupees.</div>'
+     '</div>'
+     '<span class="ph-b">Synthetic data</span></div>')
+tab_d, tab_a, tab_r, tab_l, tab_m = st.tabs(["Cases", "Anticipate", "Results", "Learn", "The mandate"])
 
 # ---------------- Anticipate
 with tab_a:
@@ -140,69 +141,97 @@ with tab_a:
         html(ui.grid([card(f'{ui.pill("Supplier habit", "mute")}<div class="pd-choice">{ui.esc(x["suggested_action"])}</div>'
                            f'<div style="color:var(--muted)">{ui.esc(x["why"])}</div>') for x in habits], 2))
 
-# ---------------- Decide and coordinate
-with tab_d:
-    sets = {"Practice episodes E1 to E8": ("", None), "Held-back episodes F1 to F3 (never tuned on)": ("_holdout_playbook", HOLDOUT)}
-    c1, c2 = st.columns([2, 1])
-    pick = c1.radio("Episodes", list(sets), horizontal=True)
-    tag, specs = sets[pick]
+# ---------------- Cases
+TITLE = {"E1": "Paneer: inspection delay", "E2": "Milk: tanker breakdown", "E3": "Tomatoes: toll strike", "E4": "Spinach: rejected batch",
+         "E5": "Curd: wedding demand", "E6": "Paneer: truck on its way", "E7": "Tomatoes: flooded roads", "E8": "Milk: chilling unit fails",
+         "F1": "Tomatoes: replacement truck", "F2": "Spinach: auction stock", "F3": "Curd: packing line down"}
+
+
+def _load(tag, specs):
     runs = {r["episode_id"]: r for r in jl(D / "planner" / f"episode_runs{tag}.jsonl")}
     _, eps = build(specs)
-    eps = {e["episode_id"]: e for e in eps}
     rows = {r["episode_id"]: r for r in js(D / "planner" / f"episode_results{tag}.json").get("rows", [])}
-    if not runs:
-        st.warning("No logged run for this set yet.")
+    return runs, {e["episode_id"]: e for e in eps}, rows
+
+
+R1, E1_, W1 = _load("", None)
+R2, E2_, W2 = _load("_holdout_playbook", HOLDOUT)
+RUNS, EPS, ROWS = {**R1, **R2}, {**E1_, **E2_}, {**W1, **W2}
+ORDER = [i for i in ["E8"] + sorted(R1) + sorted(R2) if i in RUNS and i in EPS]
+ORDER = list(dict.fromkeys(ORDER))
+
+with tab_d:
+    if not ORDER:
+        st.warning("No logged runs yet.")
         st.stop()
-    eid = c2.selectbox("Episode", list(runs), index=len(runs) - 1)
-    ep, run = eps[eid], runs[eid]
-    html('<div class="pd-chips">' + "".join(f"<span>{ui.esc(t)}</span>" for t in [
-        f"Day {ep['day']}", ep["warehouse"], ep["product_id"], f"Supplier {ep['supplier_id']}", f"Order {ep['order_qty']} units"]) + "</div>")
-    if eid in rows:
-        r = rows[eid]
-        diff = round(100 * (r["arithmetic_once"] - r["agent"]) / r["arithmetic_once"]) if r["arithmetic_once"] else 0
-        verdict = (f"{diff}% lower", "act") if diff > 0 else (f"{-diff}% higher", "flag") if diff < 0 else ("the same", "")
-        html(ui.grid([ui.hero("Agent · simulated cost", f"{r['agent']:,}", "accent"),
-                      ui.hero("Fixed rules, decided once", f"{r['arithmetic_once']:,}"),
-                      ui.hero("Agent vs fixed rules", verdict[0], verdict[1])], 3))
-    for msg, step in zip(ep["steps"], run["steps"]):
-        html(f'<div class="pd-day">Day {msg["day"]}</div>')
-        left, right = st.columns([1, 1.5])
-        with left:
+    left, right = st.columns([1, 2.7], gap="large")
+    with left:
+        html('<div class="pd-label">Cases</div>')
+        with st.container(key="inbox"):
+            eid = st.radio("Case", ORDER, label_visibility="collapsed",
+                           format_func=lambda i: TITLE.get(i, i) + ("  ·  kept aside" if i in R2 else ""))
+        st.caption("\"Kept aside\" cases were saved before the learning step was built.")
+    ep, run = EPS[eid], RUNS[eid]
+    with right:
+        html('<div class="pd-chips">' + "".join(f"<span>{ui.esc(t)}</span>" for t in [
+            ep["product_id"].title(), f"Supplier {ep['supplier_id']}", f"Order of {ep['order_qty']} units", ep["warehouse"]]) + "</div>")
+        opts = [f"Day {m['day']}" for m in ep["steps"]] + ["Outcome"]
+        view = st.segmented_control("View", opts, default=opts[0], key=f"view_{eid}", label_visibility="collapsed") or opts[0]
+        if view == "Outcome":
+            r = ROWS.get(eid)
+            if r:
+                diff = round(100 * (r["arithmetic_once"] - r["agent"]) / r["arithmetic_once"]) if r["arithmetic_once"] else 0
+                verdict = (f"{diff}% lower", "act") if diff > 0 else (f"{-diff}% higher", "flag") if diff < 0 else ("the same", "")
+                html(ui.grid([ui.hero("Agent, simulated cost", f"{r['agent']:,}", "accent"),
+                              ui.hero("Fixed rules, decided once", f"{r['arithmetic_once']:,}"),
+                              ui.hero("Agent against fixed rules", verdict[0], verdict[1])], 3))
+            arr = ep.get("truth", {}).get("actual_arrival_day")
+            c = run.get("cost", {})
+            short = c.get("units_short", {})
+            facts = [("Late delivery arrived", f"day {arr}" if arr is not None else "none (batch rejected)"),
+                     ("Units short (tier A / B / C)", " / ".join(str(short.get(t, 0)) for t in "ABC")),
+                     ("Units that expired", str(c.get("units_expired", 0)))]
+            html(card('<div class="pd-label">What really happened</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">'
+                      + "".join(f'<div><div class="pd-from" style="margin:0">{ui.esc(k)}</div><div class="pd-choice" style="margin:2px 0 0">{ui.esc(v)}</div></div>' for k, v in facts)
+                      + "</div>"))
+            if r:
+                html('<div class="pd-label" style="margin-top:14px">Total cost by strategy (lower is better)</div>')
+                html(cost_bars(r))
+        else:
+            i = opts.index(view)
+            msg, step = ep["steps"][i], run["steps"][i]
             html(card(f'<div class="pd-label">The supplier writes</div><div class="pd-quote">"{ui.esc(msg["message"]["text"])}"</div>'
                       f'<div class="pd-from">from {ui.esc(msg["message"]["from"])}</div>'))
-        with right:
             kind, label = STATUS[step["status"]]
             choice = OPTION.get(step.get("option_id"), step.get("option_id") or "No action")
             why = f'<div class="pd-from">Why it asked: {ui.esc("; ".join(step["mandate_breaches"]))}</div>' if step.get("mandate_breaches") else ""
+            sup = ui.esc(step.get("supplier_message") or "Nothing to send.")
+            out = ui.esc(step.get("outlet_message") or "No outlet is affected, so nothing to send.")
             html(card(f'<div class="pd-label">The agent decides</div>{ui.pill(label, kind)}<div class="pd-choice">{ui.esc(choice)}</div>'
-                      f'<div class="pd-reason">{ui.esc(step["reason"])}</div>{why}'))
-            with st.expander("Messages it drafted"):
-                st.markdown(f"**To the supplier:** {step.get('supplier_message') or '-'}")
-                st.markdown(f"**To outlets:** {step.get('outlet_message') or '-'}")
-    if eid in rows:
-        ui.section("What it cost once the real arrival played out (simulated: extra spend + shortage + waste)")
-        html(cost_bars(rows[eid]))
+                      f'<div class="pd-reason" style="font-size:.93rem">{ui.esc(step["reason"])}</div>{why}'
+                      f'<div class="pd-draft"><div><div class="k">Drafted for the supplier</div>{sup}</div>'
+                      f'<div><div class="k">Drafted for outlets</div>{out}</div></div>'))
 
 # ---------------- Results
 with tab_r:
     res = {t: js(D / "planner" / f"episode_results{t}.json").get("total_cost_inr", {}) for t in ("", "_holdout")}
     if res[""] and res["_holdout"]:
         pct = lambda t: round(100 * (res[t]["arithmetic_once"] - res[t]["agent"]) / res[t]["arithmetic_once"])
-        html(ui.grid([ui.hero("lower than fixed rules · practice", f"{pct('')}%", "act", "8 episodes"),
-                      ui.hero("lower than fixed rules · held-back", f"{pct('_holdout')}%", "act", "3 episodes, never tuned on"),
-                      ui.hero("model cost, all 8 practice episodes", "about $0.02", "", "measured from real token counts")], 3))
+        html(ui.grid([ui.hero("lower than fixed rules · practice", f"{pct('')}%", "act", "8 scenarios"),
+                      ui.hero("lower than fixed rules · kept aside", f"{pct('_holdout')}%", "act", "3 scenarios, never tuned on"),
+                      ui.hero("model cost, all 8 practice scenarios", "about $0.02", "", "measured from real token counts")], 3))
         c1, c2 = st.columns(2)
         with c1:
-            ui.section("Practice episodes E1 to E8")
+            ui.section("Practice scenarios")
             html(cost_bars(res[""]))
         with c2:
-            ui.section("Held-back episodes F1 to F3")
+            ui.section("Kept-aside scenarios")
             html(cost_bars(res["_holdout"]))
         st.caption("Simulated cost score, lower is better. Base assumptions: shortage penalty by outlet tier, 18% rush premium, "
                    "Rs 4 per unit transfer. One run each; the model can choose differently from run to run.")
     sens = js(D / "planner" / "sensitivity.json")
     if sens:
-        ui.section("Stress test: what if our cost assumptions are wrong? (practice episodes)")
+        ui.section("Stress test: what if our cost assumptions are wrong? (practice scenarios)")
         live = sens.get("live", {}).get("practice E1-E8", {})
         trows = []
         for name, r in sens["sets"]["practice E1-E8"].items():
@@ -216,7 +245,7 @@ with tab_r:
 
 # ---------------- Learn
 with tab_l:
-    flow = ["Episode ends", "Agent reviews it", "Proposes a lesson", "Planning Manager approves", "Next run follows it"]
+    flow = ["Scenario ends", "Agent reviews it", "Proposes a lesson", "Planning Manager approves", "Next run follows it"]
     html('<div class="pd-flow">' + '<span class="a">→</span>'.join(
         f'<span class="s{" hi" if i == 3 else ""}">{ui.esc(s)}</span>' for i, s in enumerate(flow)) + "</div>")
     ui.section("The playbook")
@@ -225,7 +254,7 @@ with tab_l:
         who = f" · {l.get('status', '')} by {l['decided_by']}" if l.get("decided_by") else ""
         html(card(f'{ui.pill(l["id"] + " · " + l.get("status", ""), kind)}<div class="pd-choice">{ui.esc(l["text"])}</div>'
                   f'<div class="pd-from">Proposed by {ui.esc(l.get("proposed_by", ""))} after {ui.esc(l.get("from_episode", ""))}{ui.esc(who)}</div>'))
-    html('<div class="note warn">On the three held-back episodes, the approved lessons changed some choices but not the '
+    html('<div class="note warn">On the three kept-aside scenarios, the approved lessons changed some choices but not the '
          'simulated cost. A lesson stays only if results move: approving is not the same as checking.</div>')
 
 # ---------------- Mandate
