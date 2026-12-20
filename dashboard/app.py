@@ -92,7 +92,6 @@ def status_strip():
         ai = [r for k, r in runs.items() if k != "baseline"]
         cards += [ui.kpi("Final test, unseen cases", f'{min(r["correct"] for r in ai)} of {json.loads(final.read_text(encoding="utf-8"))["cases"]}', "act", "Both AI models"),
                   ui.kpi("Unsafe actions by the AI", max(r["unsafe"] for r in ai), "act", f'Simple rules: {runs["baseline"]["unsafe"]}' if "baseline" in runs else "")]
-    cards.append(ui.kpi("Presentation", "Fri 4 Dec, 4 pm", detail="12 min talk + 5 min questions"))
     st.markdown(ui.grid(cards, len(cards)), unsafe_allow_html=True)
 
 
@@ -153,7 +152,7 @@ def examples_tab():
 
 
 def team_tab():
-    ui.intro("Who did what. All build work is finished and merged; the AI has been frozen since Thursday 6 pm. The presentation is on Friday 4 December at 4 pm: 12 minutes of talking plus 5 minutes of questions.")
+    ui.intro("Who did what on the first prototype. All build work is finished and merged.")
     cards = []
     for code, (name, role) in PEOPLE.items():
         items = "".join(f'<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem">'
@@ -164,7 +163,7 @@ def team_tab():
 
 
 def status_page():
-    ui.title("Perishables Exception Desk", "An AI assistant that deals with problem messages from food suppliers. Start here if this is your first time.")
+    ui.title("Project status", "The first prototype, an assistant for single supplier messages, and what was built around it.")
     status_strip()
     tabs = st.tabs(["Start here", "What is built", "The rules", "Example decisions", "Team"])
     with tabs[0]:
@@ -179,10 +178,9 @@ def status_page():
         team_tab()
 
 
-st.set_page_config(page_title="Exception Desk", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Planning desk", layout="wide", initial_sidebar_state="expanded")
 st.session_state["_hosted"] = True
 ui.apply()
-ui.brand_bar()
 here = Path(__file__).parent
 EXTRA = ROOT / "screen" / "pages"
 TITLES = {"Audit_trail": "Why it decided"}
@@ -196,22 +194,41 @@ def extra(stem):
                     url_path=URLS.get(stem, stem.replace("_", "-").lower()))] if found else []
 
 
-start = st.Page(status_page, title="Start here")
+start = st.Page(status_page, title="Project status")
 about = st.Page(str(here / "forecast_sim.py"), title="Does it work?", url_path="forecast-simulation")
 control = st.Page(str(here / "control_room.py"), title="Control Room", url_path="control-room")
 planner = st.Page(str(here / "planner_room.py"), title="Planning desk", url_path="planning-desk", default=True)
 approvals = [st.Page(SCREEN, title="Approvals", url_path="approvals")] if SCREEN.is_file() else []
-pages = {
-    "Demo": [planner],
-    "Single messages": extra("Process_map") + [control] + approvals + extra("Audit_trail"),
-    "More results": [about] + extra("Case_library") + extra("Cost_and_speed") + extra("ROI_calculator") + extra("What_if"),
-    "About": [start],
-}
-pages = {k: v for k, v in pages.items() if v}
-listed = {p.title for group in pages.values() for p in group}
-others = [st.Page(str(f), title=f.stem.split("_", 1)[-1].replace("_", " ")) for f in sorted(EXTRA.glob("*.py"))
-          if TITLES.get(f.stem.split("_", 1)[-1], f.stem.split("_", 1)[-1].replace("_", " ")) not in listed]
-if others:
-    pages["More"] = others
-PAGES.update({p.title: p for group in pages.values() for p in group})
-st.navigation(pages, position="sidebar").run()
+# The planning desk is the product. Everything from the first prototype and the project pages sits under "Others".
+groups = [
+    ("First prototype", extra("Process_map") + [control] + approvals + extra("Audit_trail")),
+    ("More results and tools", [about] + extra("Case_library") + extra("Cost_and_speed") + extra("ROI_calculator") + extra("What_if")),
+    ("Project", [start]),
+]
+groups = [(name, items) for name, items in groups if items]
+listed = {p.title for _, items in groups for p in items} | {planner.title}
+leftover = [st.Page(str(f), title=f.stem.split("_", 1)[-1].replace("_", " ")) for f in sorted(EXTRA.glob("*.py"))
+            if TITLES.get(f.stem.split("_", 1)[-1], f.stem.split("_", 1)[-1].replace("_", " ")) not in listed]
+if leftover:
+    groups.append(("More", leftover))
+PAGES.update({p.title: p for _, items in groups for p in items} | {planner.title: planner})
+
+current = st.navigation([planner] + [p for _, items in groups for p in items], position="hidden")
+
+# Mark the current page in our own navigation (Streamlit does not tag a page link as current).
+st.markdown(f'<style>[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][href="{current.url_path}"] {{background:var(--side-active) !important;}}'
+            f'[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][href="{current.url_path}"] * {{font-weight:650 !important;}}</style>', unsafe_allow_html=True)
+
+with st.sidebar:
+    st.markdown('<div class="brand"><div class="logo">E</div><div><div class="name">Exception Desk</div>'
+                '<div class="tag">Perishables planning agent</div></div></div><div class="navlabel">Product</div>', unsafe_allow_html=True)
+    st.page_link(planner, label="Planning desk", icon=":material/space_dashboard:")
+    with st.expander("Others", expanded=current.title != planner.title):
+        for name, items in groups:
+            st.markdown(f'<div class="navlabel">{ui.esc(name)}</div>', unsafe_allow_html=True)
+            for p in items:
+                st.page_link(p, label=p.title)
+    st.markdown('<div style="height:14px"></div>', unsafe_allow_html=True)
+    st.toggle("Dark mode", key="theme_dark")
+    st.markdown('<div class="side-foot">All data is simulated. Decisions shown come from real logged model runs.</div>', unsafe_allow_html=True)
+current.run()

@@ -75,20 +75,38 @@ def cost_bars(values, highlight="agent"):
 
 ui.page_setup()
 html(CSS)
-ui.title("Planning desk", "The agent plans for the day, inside a mandate that a named person signs.")
-ui.data_note("All data is synthetic and written by the team. Every decision shown here is from a real logged model run. "
-             "Costs are a simulated score from our stated assumptions, not real money.")
 
 world, ref = load(), js(D / "reference.json")
 mandate, playbook = js(D / "mandate.json"), js(D / "playbook.json")
-tab_a, tab_d, tab_r, tab_l, tab_m = st.tabs(["① Anticipate", "② Decide and coordinate", "③ Results", "④ Learn", "The mandate"])
+_prac, _hold = (js(D / "planner" / f"episode_results{t}.json") for t in ("", "_holdout"))
+
+
+def _lower(r):
+    c = r.get("total_cost_inr", {})
+    return round(100 * (c["arithmetic_once"] - c["agent"]) / c["arithmetic_once"]) if c.get("arithmetic_once") else None
+
+
+stats = []
+if _lower(_prac) is not None and _lower(_hold) is not None:
+    stats = [(f"{_lower(_prac)}%", f"lower simulated cost than fixed rules, {_prac['episodes']} practice episodes"),
+             (f"{_lower(_hold)}%", f"lower on {_hold['episodes']} held-back episodes it was never tuned on"),
+             (str(sum(1 for l in playbook.get("lessons", []) if l.get("status") == "approved")), "lessons, each approved by a person before use")]
+ui.banner("A simulated perishables distributor", "Planning desk",
+          "When a supplier is late, rejects a batch or cancels, the agent works out the options, picks one, and drafts the messages. "
+          "It acts alone only inside limits that a named Planning Manager signs.", stats, badge="Synthetic data, real model runs",
+          fine="Costs are a simulated score from our stated assumptions, not real money. Every decision shown is from a logged run of the agent.")
+ui.stages([("Anticipate", "Spot trouble a week ahead from the calendar, supplier history and forecast."),
+           ("Decide", "Weigh costed options against what the numbers miss and pick one."),
+           ("Coordinate", "Draft the supplier and outlet messages. Ask a person if the mandate says so."),
+           ("Learn", "Propose a lesson after each episode. A person approves it before use.")])
+tab_a, tab_d, tab_r, tab_l, tab_m = st.tabs(["Anticipate", "Decide and coordinate", "Results", "Learn", "The mandate"])
 
 # ---------------- Anticipate
 with tab_a:
     html('<div class="pd-label">Before anything goes wrong</div>'
          '<div style="margin-bottom:12px">The desk looks a week ahead using the event calendar, each supplier\'s '
          'track record and the forecast.</div>')
-    today = st.slider("Today is day", 1, 50, 8)
+    today = st.slider("Pretend today is day", 1, 50, 8, help="Move the slider to see what the desk would warn about on another day.")
     w = warnings(world, ref, today)
     coming = sorted([x for x in w if x["kind"] != "unreliable_estimates"], key=lambda x: (x["event_day"], x["kind"]))
     habits = [x for x in w if x["kind"] == "unreliable_estimates"]
