@@ -8,16 +8,16 @@ import html
 import streamlit as st
 
 TOKENS = {
-    "light": dict(bg="#f6f7f9", surface="#ffffff", soft="#eff1f5", line="#e3e6ec", text="#0f172a", muted="#58637a",
-                  accent="#2457d6", btn="#2457d6", btn_fg="#ffffff", accent_soft="#e8eefc", act="#0b7a4b", ask="#a85a05", flag="#b42335",
-                  act_bg="#e6f6ee", ask_bg="#fff3dd", flag_bg="#fdeaec", shadow="0 1px 2px rgba(15,23,42,.05), 0 4px 14px -6px rgba(15,23,42,.08)",
-                  side="#0e1626", side_text="#e8ecf5", side_muted="#8d98b0", side_hover="rgba(255,255,255,.07)", side_active="rgba(255,255,255,.12)",
-                  hero_a="#0e1626", hero_b="#1f3b8f"),
-    "dark": dict(bg="#0a0d14", surface="#121722", soft="#1a2030", line="#252c3c", text="#eceff6", muted="#939db3",
-                 accent="#8fb3ff", btn="#8fb3ff", btn_fg="#0b1220", accent_soft="#15233f", act="#4ade9d", ask="#fbbf24", flag="#ff7b86",
-                 act_bg="#10281e", ask_bg="#2b2210", flag_bg="#2d1417", shadow="none",
-                 side="#070a11", side_text="#e8ecf5", side_muted="#7f8aa3", side_hover="rgba(255,255,255,.06)", side_active="rgba(255,255,255,.11)",
-                 hero_a="#111a30", hero_b="#1e3a8a"),
+    "light": dict(bg="#fafafa", surface="#ffffff", soft="#f4f4f5", line="#e6e6ea", text="#18181b", muted="#6b6b76",
+                  accent="#4b4fd6", btn="#18181b", btn_fg="#ffffff", accent_soft="#eeefff", act="#15803d", ask="#b45309", flag="#be123c",
+                  act_bg="#e9f7ee", ask_bg="#fdf3e1", flag_bg="#fdeaf0", shadow="0 1px 0 rgba(0,0,0,.02)",
+                  side="#f5f5f6", side_text="#18181b", side_muted="#71717a", side_hover="rgba(0,0,0,.05)", side_active="rgba(0,0,0,.08)",
+                  hero_a="#18181b", hero_b="#27272a"),
+    "dark": dict(bg="#0c0c0e", surface="#141417", soft="#1c1c20", line="#2a2a30", text="#f2f2f4", muted="#9a9aa6",
+                 accent="#9da2ff", btn="#f2f2f4", btn_fg="#0c0c0e", accent_soft="#1d1e3a", act="#4ade9d", ask="#fbbf24", flag="#ff7b94",
+                 act_bg="#10281e", ask_bg="#2b2210", flag_bg="#2d1420", shadow="none",
+                 side="#0a0a0c", side_text="#f2f2f4", side_muted="#8a8a96", side_hover="rgba(255,255,255,.06)", side_active="rgba(255,255,255,.1)",
+                 hero_a="#141417", hero_b="#1c1c20"),
 }
 
 CSS = """
@@ -217,6 +217,35 @@ input, textarea {color:var(--text) !important; -webkit-text-fill-color:var(--tex
 .stages .s .t {font-weight:650; font-size:.95rem;}
 .stages .s .d {color:var(--muted); font-size:.82rem; margin-top:5px; line-height:1.4;}
 @media (max-width:860px) {.stages {grid-template-columns:1fr 1fr;}}
+
+/* ---------- v2: light, tool-like. Flat surfaces, hairlines, small type ---------- */
+[data-testid="stMainBlockContainer"], .block-container {max-width:1040px; padding:1.1rem 2rem 3rem !important;}
+.ui-card, .kpi, .hero, .stages .s, [class*="st-key-card"], .ui-table, [data-testid="stExpander"] {border-radius:10px !important; box-shadow:none !important;}
+.stApp button[data-testid^="stBaseButton"] {min-height:36px; min-width:0; border-radius:8px !important; border-width:1px !important; box-shadow:none !important; font-size:.9rem; padding:.35rem .9rem;}
+.stApp button[data-testid="stBaseButton-primary"] {box-shadow:none !important;}
+.stApp button[data-testid^="stBaseButton"]:hover:not(:disabled) {transform:none;}
+.stApp [data-testid="stSidebar"] .brand .logo {background:var(--text); color:var(--bg) !important; border-radius:8px;}
+[data-testid="stSidebar"] {border-right:1px solid var(--line);}
+[data-testid="stSidebar"] [data-testid="stExpander"] {border-top:1px solid var(--line);}
+h1 {font-size:1.6rem !important;}
+.kpi .v {font-size:1.5rem;} .hero .v {font-size:2rem;}
+[role="tablist"] {background:transparent !important; padding:0 !important; border-radius:0 !important; width:100% !important; gap:22px !important; border-bottom:1px solid var(--line) !important;}
+[role="tab"] {padding:.55rem .1rem !important; border-radius:0 !important; border-bottom:2px solid transparent !important;}
+[role="tab"][aria-selected="true"] {background:transparent !important; box-shadow:none !important; border-bottom:2px solid var(--text) !important;}
+[role="tab"] p {font-size:.92rem;}
+.ph {display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin:0 0 14px;}
+.ph-t {font-size:1.5rem; font-weight:700; letter-spacing:-.02em; line-height:1.2;}
+.ph-s {color:var(--muted); font-size:.92rem; margin-top:4px; max-width:620px; line-height:1.5;}
+.ph-b {white-space:nowrap; font-size:.72rem; font-weight:650; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:4px 10px;}
+.ph-flow {display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:10px; font-size:.8rem; color:var(--muted);}
+.ph-flow b {color:var(--text); font-weight:600;}
+@media (max-width:800px) {
+  [data-testid="stSidebarCollapseButton"], [data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"] {display:flex !important;}
+  [data-testid="stSidebar"] {min-width:240px !important; max-width:240px !important;}
+  [data-testid="stMainBlockContainer"], .block-container {padding:1rem 1rem 2.5rem !important;}
+  [data-testid="stHeader"] {height:2.6rem !important; min-height:2.6rem !important; background:var(--bg) !important;}
+  .ph {flex-direction:column; gap:8px;}
+}
 </style>
 """
 

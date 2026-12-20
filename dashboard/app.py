@@ -178,7 +178,7 @@ def status_page():
         team_tab()
 
 
-st.set_page_config(page_title="Planning desk", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Planning desk", layout="wide", initial_sidebar_state="auto")
 st.session_state["_hosted"] = True
 ui.apply()
 here = Path(__file__).parent
