@@ -219,7 +219,7 @@ input, textarea {color:var(--text) !important; -webkit-text-fill-color:var(--tex
 @media (max-width:860px) {.stages {grid-template-columns:1fr 1fr;}}
 
 /* ---------- v2: light, tool-like. Flat surfaces, hairlines, small type ---------- */
-[data-testid="stMainBlockContainer"], .block-container {max-width:1040px; padding:1.1rem 2rem 3rem !important;}
+[data-testid="stMainBlockContainer"], .block-container {max-width:1040px; padding:3.2rem 2rem 3rem !important;}
 .ui-card, .kpi, .hero, .stages .s, [class*="st-key-card"], .ui-table, [data-testid="stExpander"] {border-radius:10px !important; box-shadow:none !important;}
 .stApp button[data-testid^="stBaseButton"] {min-height:36px; min-width:0; border-radius:8px !important; border-width:1px !important; box-shadow:none !important; font-size:.9rem; padding:.35rem .9rem;}
 .stApp button[data-testid="stBaseButton-primary"] {box-shadow:none !important;}
@@ -361,3 +361,4 @@ def stages(items):
     st.markdown('<div class="stages">' + "".join(
         f'<div class="s"><span class="n">{i}</span><span class="t">{esc(t)}</span><div class="d">{esc(d)}</div></div>'
         for i, (t, d) in enumerate(items, 1)) + "</div>", unsafe_allow_html=True)
+
