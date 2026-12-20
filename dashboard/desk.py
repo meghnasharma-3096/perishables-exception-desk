@@ -30,10 +30,11 @@ CSS = """<style>
 [data-testid="stApp"], .stApp {background:#f6f7fb !important;}
 [data-testid="stHeader"] {display:none !important;}
 [data-testid="stMainBlockContainer"], .block-container {max-width:none !important; padding:0 0 3rem !important;}
-[data-testid="stVerticalBlock"] {gap:.7rem;}
+[data-testid="stVerticalBlock"] {gap:.55rem;}
 .dx, .dx * {font-family:'Segoe UI',system-ui,-apple-system,sans-serif; color:#1e293b;}
 [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > [data-testid="stTabs"] {margin-top:-3rem;}
 [role="tablist"] {background:#1e1b4b !important; padding:14px 24px !important; gap:6px !important; border:none !important; align-items:center;}
+.bdg {position:fixed; top:20px; right:24px; z-index:999; color:#a5b4fc !important; font-size:.82rem;}
 [role="tablist"]::before {content:"Exception Desk"; color:#fff; font-weight:700; font-size:1.05rem; margin-right:28px;}
 [role="tab"] {background:transparent !important; border-radius:99px !important; padding:8px 16px !important; height:auto !important;}
 [role="tab"] p {color:#c7d2fe !important; font-weight:600 !important; font-size:.95rem !important;}
@@ -43,10 +44,10 @@ CSS = """<style>
 [data-testid="stAppViewContainer"], [data-testid="stMain"] {padding-top:0 !important;}
 [data-testid="stAppViewContainer"] > section, .stApp > div {padding-top:0 !important;}
 [role="tabpanel"] {padding:10px 24px 0 !important;}
-.dx h1 {font-size:1.45rem; font-weight:700; margin:6px 0 2px; padding:0;}
+.dx h1 {font-size:1.3rem; font-weight:700; margin:4px 0 8px; padding:0;}
 .dx .sub {color:#64748b !important; margin-bottom:6px;}
 .st-key-detail [role="tablist"] {background:transparent !important; padding:0 !important; gap:4px !important; border-bottom:1px solid #e2e8f0 !important;}
-.st-key-detail [role="tablist"]::before {content:none;}
+.st-key-detail [role="tablist"]::before, .st-key-detail [role="tablist"]::after {content:none;}
 .st-key-detail [role="tab"] {border-radius:0 !important; padding:8px 10px !important;}
 .st-key-detail [role="tab"] p {color:#64748b !important; font-size:.88rem !important;}
 .st-key-detail [role="tab"][aria-selected="true"] {background:transparent !important; box-shadow:inset 0 -3px 0 #6366f1;}
@@ -70,11 +71,13 @@ CSS = """<style>
 .ev .q {font-size:1rem;} .tag {display:inline-block; font-size:.78rem; font-weight:600; padding:2px 9px; border-radius:99px; background:#dcfce7; color:#166534 !important; margin-right:8px;}
 .tag.w {background:#fef3c7; color:#92400e !important;}
 .chk div {padding:6px 0; border-bottom:1px solid #eef2f7;} .ok {color:#16a34a !important; font-weight:700; margin-right:8px;} .no {color:#dc2626 !important; font-weight:700; margin-right:8px;}
-.row {display:grid; grid-template-columns:200px 1fr 100px; gap:12px; align-items:center; padding:5px 0;}
+.row {display:grid; grid-template-columns:260px 1fr 110px; gap:14px; align-items:center; padding:7px 0;}
 .lane {position:relative; height:12px; background:#f1f5f9; border-radius:3px;} .lane:before {content:''; position:absolute; left:50%; top:-2px; bottom:-2px; width:1px; background:#64748b;}
 .lane i {position:absolute; top:2px; height:8px; border-radius:2px;} .row .pc {text-align:right; font-weight:600; font-size:.9rem;}
-.les {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:12px 16px; margin-bottom:10px;}
+.lg {display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+.les {min-height:230px; font-size:1.05rem; background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:14px 16px;}
 .les small {color:#64748b !important;} .les p {margin:6px 0 0;}
+.mg {display:grid; grid-template-columns:repeat(3,1fr); gap:14px;} .mc {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:20px 24px; border-top:4px solid var(--c); min-height:300px;} .mc .k2 {font-weight:700; font-size:1.25rem; margin-bottom:10px;} .mc ul {margin:0; padding-left:18px;} .mc li {padding:9px 0; font-size:1.08rem;} .mc.a1 {--c:#16a34a;} .mc.a2 {--c:#f59e0b;} .mc.a3 {--c:#dc2626;}
 .paper {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:6px 20px 16px;}
 .cl {display:grid; grid-template-columns:130px 1fr; gap:10px; padding:12px 0; border-bottom:1px solid #eef2f7;} .cl .k2 {font-weight:700;}
 .cl.a1 .k2 {color:#15803d !important;} .cl.a2 .k2 {color:#b45309 !important;} .cl.a3 .k2 {color:#dc2626 !important;}
@@ -146,34 +149,42 @@ tot = {t: js(D / "planner" / f"episode_results{t}.json").get("total_cost_inr", {
 usd = js(D / "planner" / "episode_results.json").get("model_cost_usd", 0)
 
 html(CSS)
+html('<div class="dx"><div class="bdg">Invented data · costs are simulated points</div></div>')
 t_ant, t_dec, t_res, t_learn, t_man = st.tabs(["Anticipate", "Decide and coordinate", "Results", "Learn", "The mandate"])
 
 # ======================================================= Anticipate
 with t_ant:
-    html('<div class="dx"><h1>What could go wrong this week</h1><div class="sub">The desk looks ahead using the event calendar and each supplier\'s track record.</div></div>')
-    today = st.slider("Pretend today is day", 1, 50, 8, help="Move it to see the warnings for another day.")
+    html('<div class="dx"><h1>What could go wrong this week</h1></div>')
+    cs, ck = st.columns([1, 2.6], gap="medium")
+    with cs:
+        today = st.slider("Pretend today is day", 1, 50, 8)
     w = warnings(WORLD, REF, today)
     coming = sorted([x for x in w if x["kind"] != "unreliable_estimates"], key=lambda x: (x["event_day"], x["kind"]))
     habits = [x for x in w if x["kind"] == "unreliable_estimates"]
     spikes = len({(x["event_day"], x["product"]) for x in coming if x["kind"] == "demand_spike"})
     risks = len({(x["event_day"], x["product"]) for x in coming if x["kind"] == "supply_risk"})
-    html(kpis([("Demand spikes ahead", str(spikes), "from the event calendar", "a"), ("Supply risks ahead", str(risks), "from supplier history", "a" if risks else "g"),
-               ("Suppliers who run late", str(len(habits)), "the agent adds a buffer", "p")], "three"))
+    with ck:
+        html(kpis([("Demand spikes", str(spikes), "ahead", "a"), ("Supply risks", str(risks), "ahead", "a" if risks else "g"),
+                   ("Late suppliers", str(len(habits)), "buffer added", "p")], "three"))
     if coming:
-        df = pd.DataFrame([{"Warning": ("📈 Demand spike" if x["kind"] == "demand_spike" else "⚠️ Supply risk"), "Why": x["why"],
+        df = pd.DataFrame([{"Warning": ("📈 Demand spike" if x["kind"] == "demand_spike" else "⚠️ Supply risk"), "Event": x.get("event", ""),
                             "Product": x["product"].title(), "Warehouse": x["warehouse"], "Extra units": x.get("extra_units"),
                             "Order by day": x["order_by_day"], "Cost if we react late": x.get("cost_if_we_react_late_inr")} for x in coming])
         st.dataframe(df, hide_index=True, use_container_width=True, height=36 * len(df) + 44, column_config={"Cost if we react late": st.column_config.NumberColumn(format="localized")})
     else:
         st.info("Nothing on the calendar for the next seven days.")
     if habits:
-        html('<div class="dx"><span class="hint">Supplier habits the agent plans for</span></div>')
-        st.dataframe(pd.DataFrame([{"Supplier": x["supplier"], "What the agent does": x["suggested_action"]} for x in habits]),
-                     hide_index=True, use_container_width=True)
+        import re as _re
+        def _plus(t):
+            m = _re.search(r"about (\d+) more", t)
+            return f"+{m.group(1)} day(s) buffer" if m else t
+        html('<div class="dx"><span class="hint">Suppliers who run late</span></div>')
+        st.dataframe(pd.DataFrame([{"Supplier": x["supplier"], "Agent adds": _plus(x["suggested_action"])} for x in habits]),
+                     hide_index=True, use_container_width=True, height=36 * len(habits) + 44)
 
 # ======================================================= Decide and coordinate
 with t_dec:
-    html('<div class="dx"><h1>Supplier problems, and what the agent did</h1><div class="sub">Replayed from real saved runs on invented data. Costs are simulated points.</div></div>')
+    html('<div class="dx"><h1>Supplier problems, and what the agent did</h1></div>')
     pp = {t: round(100 * (v["arithmetic_once"] - v["agent"]) / v["arithmetic_once"]) for t, v in tot.items() if v}
     lost = [i for i in IDS if change(ROWS[i]) < 0]
     html(kpis([("Practice cases", f"{pp.get('', 0)}% cheaper", "than fixed rules · 8 cases", "g"),
@@ -183,13 +194,12 @@ with t_dec:
     left, right = st.columns([1.3, 1], gap="medium")
     with left:
         html('<div class="dx"><span class="hint">👆 Tick a case to see what happened</span></div>')
-        df = pd.DataFrame([{"": ICON.get(EPS[i]["product_id"], ""), "Case": TITLE[i] + (" *" if i in R2 else ""), "Supplier": EPS[i]["supplier_id"],
+        df = pd.DataFrame([{"": ICON.get(EPS[i]["product_id"], ""), "Case": TITLE[i] + (" · kept aside" if i in R2 else ""), "Supplier": EPS[i]["supplier_id"],
                             "Day 0": "✅ Handled" if RUNS[i]["steps"][0]["status"] == "act" else "🟡 Checked first",
                             "Agent cost": ROWS[i]["agent"], "Fixed rules": ROWS[i]["arithmetic_once"], "Change": say(ROWS[i])} for i in IDS])
         sel = st.dataframe(df, hide_index=True, use_container_width=True, height=35 * len(df) + 48, on_select="rerun", selection_mode="single-row", key="cases",
                            column_config={"": st.column_config.TextColumn(width=36), "Agent cost": st.column_config.NumberColumn(format="localized"),
                                           "Fixed rules": st.column_config.NumberColumn(format="localized")})
-        st.caption("\\* kept aside: saved before the learning step was built")
     rows_sel = sel.selection.rows
     eid = IDS[rows_sel[0]] if rows_sel else ("E8" if "E8" in IDS else IDS[0])
     ep, run, row = EPS[eid], RUNS[eid], ROWS[eid]
@@ -224,8 +234,7 @@ with t_dec:
                         pick = oid == s0.get("option_id")
                         h += (f'<div class="opt{" pick" if pick else ""}"><div>{"✓ " if pick else ""}{esc(OPTION.get(oid, oid))}</div>'
                               f'<div class="tr"><i style="width:{v / mx * 100:.0f}%"></i></div><div class="v">{v:,}</div></div>')
-                    html(f'<div class="dx">{h}<div class="sub" style="margin-top:8px;font-size:.82rem">Day 0 cost of each option, simulated points. ✓ is what the agent chose. '
-                         'It also follows its rules and learned lessons.</div></div>')
+                    html(f'<div class="dx">{h}<div class="sub" style="margin-top:8px;font-size:.82rem">Day 0 cost of each option. ✓ is what the agent chose.</div></div>')
                 else:
                     st.caption("Option costs are not available for this case.")
             with p3:
@@ -248,7 +257,7 @@ with t_dec:
 
 # ======================================================= Results
 with t_res:
-    html('<div class="dx"><h1>Does the agent beat fixed rules?</h1><div class="sub">Cost against fixed rules decided once. Lower is better. Simulated points.</div></div>')
+    html('<div class="dx"><h1>Does the agent beat fixed rules?</h1></div>')
     html(kpis([("Practice, 8 cases", f"{pp.get('', 0)}% cheaper", f"{tot[''].get('agent', 0):,} vs {tot[''].get('arithmetic_once', 0):,}", "g"),
                ("Kept aside, 3 cases", f"{pp.get('_holdout', 0)}% cheaper", f"{tot['_holdout'].get('agent', 0):,} vs {tot['_holdout'].get('arithmetic_once', 0):,}", "g"),
                ("Agent did worse", f"{len(lost)} of {len(IDS)}", "shown in red below", "a")], "three"))
@@ -259,8 +268,8 @@ with t_res:
         c = change(ROWS[i])
         bar = (f'<i style="right:50%;width:{abs(c) / mx * 50:.1f}%;background:#16a34a"></i>' if c > 0 else f'<i style="left:50%;width:{abs(c) / mx * 50:.1f}%;background:#dc2626"></i>')
         col = "#15803d" if c > 0 else "#dc2626" if c < 0 else "#64748b"
-        h += f'<div class="row"><div>{ICON.get(EPS[i]["product_id"], "")} {esc(TITLE[i])}{" *" if i in R2 else ""}</div><div class="lane">{bar}</div><div class="pc" style="color:{col} !important">{say(ROWS[i])}</div></div>'
-    html(f'<div class="dx"><div style="max-width:900px">{h}<div class="sub" style="font-size:.82rem">* kept aside. Bars to the left mean the agent was cheaper.</div></div></div>')
+        h += f'<div class="row"><div>{ICON.get(EPS[i]["product_id"], "")} {esc(TITLE[i])}{" · kept aside" if i in R2 else ""}</div><div class="lane">{bar}</div><div class="pc" style="color:{col} !important">{say(ROWS[i])}</div></div>'
+    html(f'<div class="dx"><div>{h}<div class="sub" style="font-size:.82rem">Left of the line: agent cheaper. Right: dearer.</div></div></div>')
     sens = js(D / "planner" / "sensitivity.json").get("sets", {})
     if sens:
         with st.expander("What if our cost assumptions are wrong?"):
@@ -278,8 +287,8 @@ with t_res:
 
 # ======================================================= Learn
 with t_learn:
-    html('<div class="dx"><h1>What the agent learned, and who approved it</h1><div class="sub">After a case, the agent proposes a lesson. It only reaches the agent once the Planning Manager approves it.</div></div>')
-    html('<div class="dx"><div class="steps" style="max-width:760px"><div class="stp"><span>📝</span>Case ends</div><div class="ar">›</div><div class="stp"><span>💡</span>Agent proposes a lesson</div>'
+    html('<div class="dx"><h1>What the agent learned, and who approved it</h1></div>')
+    html('<div class="dx"><div class="steps"><div class="stp"><span>📝</span>Case ends</div><div class="ar">›</div><div class="stp"><span>💡</span>Agent proposes a lesson</div>'
          '<div class="ar">›</div><div class="stp"><span>🧑‍💼</span>Manager approves</div><div class="ar">›</div><div class="stp on"><span>🎓</span>Agent uses it</div></div></div>')
     pb = js(D / "playbook.json")
     h = ""
@@ -287,19 +296,22 @@ with t_learn:
         ok = l["status"] == "approved"
         h += (f'<div class="les"><span class="tag{"" if ok else " w"}">{"Approved" if ok else l["status"].title()}</span><small>{esc(l["id"])} · from {esc(l["from_episode"])} · '
               f'{esc(l.get("decided_by") or "waiting")}</small><p>{esc(l["text"])}</p></div>')
-    html(f'<div class="dx"><div style="max-width:900px">{h}</div></div>')
+    html(f'<div class="dx"><div class="lg">{h}</div></div>')
     k = tot.get("_holdout", {}).get("agent")
     if k:
-        st.caption(f"On the 3 cases kept aside, the agent cost {k:,} with these lessons. They did not change the total.")
+        html(kpis([("Lessons approved", str(len(pb.get("lessons", []))), "by the Planning Manager", "g"),
+                   ("Kept aside cost with lessons", f"{k:,}", "agent, 3 cases", "p"),
+                   ("Change in that total", "none", "the lessons did not move it", "a")], "three"))
 
 # ======================================================= The mandate
 with t_man:
-    html('<div class="dx"><h1>The rules the agent works under</h1><div class="sub">A named Planning Manager signs the mandate and answers for the results.</div></div>')
+    html('<div class="dx"><h1>The rules the agent works under</h1></div>')
     cap = MANDATE.get("spend_cap_inr", 50000)
-    html('<div class="dx"><div class="paper" style="max-width:900px">'
-         f'<div class="cl a1"><div class="k2">✅ Handles alone</div><div>Spends up to Rs {cap:,} a decision. Keeps the hospital canteen supplied. Wastes under 8%. Approved suppliers only.</div></div>'
-         '<div class="cl a2"><div class="k2">🟡 Checks first</div><div>Spend above the cap. A protected outlet at risk. Missing or conflicting data. A suspicious message.</div></div>'
-         '<div class="cl a3"><div class="k2">⛔ Never does</div><div>Payments. Bank detail changes. New suppliers. Contract changes.</div></div>'
-         '<div class="sign">Signed by the Planning Manager. Synthetic mandate for the simulation. A real company sets its own.</div></div></div>')
+    html(kpis([("Spend cap", f"Rs {cap:,}", "per decision", "g"), ("Waste limit", "8%", "at most", "a"),
+               ("Always protected", "Hospital canteen", "milk and curd", "p"), ("Suppliers", "Approved only", "no new ones", "g")], "four"))
+    html('<div class="dx"><div class="mg">'
+         f'<div class="mc a1"><div class="k2">✅ Handles alone</div><ul><li>Spends up to Rs {cap:,} a decision</li><li>Keeps the hospital canteen supplied</li><li>Wastes under 8%</li><li>Approved suppliers only</li></ul></div>'
+         '<div class="mc a2"><div class="k2">🟡 Checks first</div><ul><li>Spend above the cap</li><li>A protected outlet at risk</li><li>Missing or conflicting data</li><li>A suspicious message</li></ul></div>'
+         '<div class="mc a3"><div class="k2">⛔ Never does</div><ul><li>Payments</li><li>Bank detail changes</li><li>New suppliers</li><li>Contract changes</li></ul></div></div>'
+         '<div class="sign">Signed by the Planning Manager. Synthetic mandate, a real company sets its own.</div></div>')
 
-html('<div class="dx"><div class="foot">Invented data · Costs are simulated points, not rupees · Decisions replayed from saved runs of Claude Haiku 5.5</div></div>')
