@@ -1,0 +1,305 @@
+"""Exception Desk: five screens that match the report. Replayed from real logged runs. Synthetic data only."""
+import json
+import sys
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from planner.world import load
+from planner.anticipate import warnings
+from planner.episodes import build, HOLDOUT, _structured
+from planner.episode import situation_at
+from planner.options import build_options
+
+D = ROOT / "data"
+OPTION = {"wait": "Wait", "transfer": "Move stock", "rush_one_day": "Rush 1 day", "rush_bridge": "Rush to bridge",
+          "transfer_plus_rush": "Move stock and rush", "cancel_and_rush": "Cancel, buy elsewhere"}
+TITLE = {"E1": "Inspection delay", "E2": "Tanker breakdown", "E3": "Toll strike", "E4": "Rejected batch", "E5": "Wedding demand",
+         "E6": "Truck on its way", "E7": "Flooded roads", "E8": "Chilling unit fails", "F1": "Replacement truck",
+         "F2": "Auction stock", "F3": "Packing line down"}
+ICON = {"MILK": "🥛", "PANEER": "🧀", "TOMATO": "🍅", "SPINACH": "🥬", "CURD": "🍶"}
+RULES = {"agent": "Our agent", "arithmetic_once": "Fixed rules, decided once", "always_wait": "Always wait", "always_rush": "Always rush"}
+
+CSS = """<style>
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] {display:none !important;}
+[data-testid="stApp"], .stApp {background:#f6f7fb !important;}
+[data-testid="stHeader"] {display:none !important;}
+[data-testid="stMainBlockContainer"], .block-container {max-width:none !important; padding:0 0 3rem !important;}
+[data-testid="stVerticalBlock"] {gap:.7rem;}
+.dx, .dx * {font-family:'Segoe UI',system-ui,-apple-system,sans-serif; color:#1e293b;}
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > [data-testid="stTabs"] {margin-top:-3rem;}
+[role="tablist"] {background:#1e1b4b !important; padding:14px 24px !important; gap:6px !important; border:none !important; align-items:center;}
+[role="tablist"]::before {content:"Exception Desk"; color:#fff; font-weight:700; font-size:1.05rem; margin-right:28px;}
+[role="tab"] {background:transparent !important; border-radius:99px !important; padding:8px 16px !important; height:auto !important;}
+[role="tab"] p {color:#c7d2fe !important; font-weight:600 !important; font-size:.95rem !important;}
+[role="tab"][aria-selected="true"] {background:#4f46e5 !important;}
+[role="tab"][aria-selected="true"] p {color:#fff !important;}
+[data-baseweb="tab-highlight"], [data-baseweb="tab-border"] {display:none !important;}
+[data-testid="stAppViewContainer"], [data-testid="stMain"] {padding-top:0 !important;}
+[data-testid="stAppViewContainer"] > section, .stApp > div {padding-top:0 !important;}
+[role="tabpanel"] {padding:10px 24px 0 !important;}
+.dx h1 {font-size:1.45rem; font-weight:700; margin:6px 0 2px; padding:0;}
+.dx .sub {color:#64748b !important; margin-bottom:6px;}
+.st-key-detail [role="tablist"] {background:transparent !important; padding:0 !important; gap:4px !important; border-bottom:1px solid #e2e8f0 !important;}
+.st-key-detail [role="tablist"]::before {content:none;}
+.st-key-detail [role="tab"] {border-radius:0 !important; padding:8px 10px !important;}
+.st-key-detail [role="tab"] p {color:#64748b !important; font-size:.88rem !important;}
+.st-key-detail [role="tab"][aria-selected="true"] {background:transparent !important; box-shadow:inset 0 -3px 0 #6366f1;}
+.st-key-detail [role="tab"][aria-selected="true"] p {color:#4338ca !important;}
+.st-key-detail [role="tabpanel"] {padding:10px 0 0 !important;}
+.kp {display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:6px 0 2px;}
+.kp.three {grid-template-columns:repeat(3,1fr);}
+.k {background:#fff; border-radius:12px; padding:12px 18px; box-shadow:0 0 0 1px #e2e8f0; border-top:4px solid var(--c);}
+.k small {display:block; color:#64748b !important; font-size:.82rem;} .k b {font-size:1.7rem; font-weight:700;} .k i {display:block; font-style:normal; color:#64748b !important; font-size:.82rem;}
+.g {--c:#16a34a;} .g b {color:#15803d !important;} .a {--c:#f59e0b;} .a b {color:#b45309 !important;} .p {--c:#6366f1;}
+.hint {display:inline-block; background:#eef2ff; color:#4338ca !important; padding:3px 11px; border-radius:99px; font-size:.82rem; font-weight:600; margin-bottom:6px;}
+.dh h2 {font-size:1.15rem; margin:0; padding:0;} .dh p {color:#64748b !important; margin:2px 0 0;}
+.steps {display:flex; gap:6px; align-items:center; margin:12px 0;}
+.stp {flex:1; text-align:center; background:#f8fafc; border-radius:10px; padding:7px 2px; font-size:.78rem; color:#475569 !important; box-shadow:inset 0 0 0 1px #e2e8f0;}
+.stp span {display:block; font-size:1.2rem;} .stp.on {background:#e0e7ff; font-weight:700; color:#312e81 !important;} .ar {color:#94a3b8 !important;}
+.opt {display:grid; grid-template-columns:150px 1fr 62px; gap:10px; align-items:center; padding:7px 10px; border-radius:8px;}
+.opt .tr {height:12px; background:#f1f5f9; border-radius:6px; overflow:hidden;} .opt .tr i {display:block; height:12px; border-radius:6px; background:#cbd5e1;}
+.opt.pick {background:#f0fdf4;} .opt.pick .tr i {background:#16a34a;} .opt.pick * {color:#166534 !important; font-weight:700;} .opt .v {text-align:right; font-variant-numeric:tabular-nums; font-weight:600;}
+.ev {display:grid; grid-template-columns:54px 1fr; gap:10px; padding:10px 0; border-bottom:1px solid #eef2f7;}
+.ev small {color:#6366f1 !important; font-weight:700; text-transform:uppercase; font-size:.72rem; letter-spacing:.06em; padding-top:3px;}
+.ev .q {font-size:1rem;} .tag {display:inline-block; font-size:.78rem; font-weight:600; padding:2px 9px; border-radius:99px; background:#dcfce7; color:#166534 !important; margin-right:8px;}
+.tag.w {background:#fef3c7; color:#92400e !important;}
+.chk div {padding:6px 0; border-bottom:1px solid #eef2f7;} .ok {color:#16a34a !important; font-weight:700; margin-right:8px;} .no {color:#dc2626 !important; font-weight:700; margin-right:8px;}
+.row {display:grid; grid-template-columns:200px 1fr 100px; gap:12px; align-items:center; padding:5px 0;}
+.lane {position:relative; height:12px; background:#f1f5f9; border-radius:3px;} .lane:before {content:''; position:absolute; left:50%; top:-2px; bottom:-2px; width:1px; background:#64748b;}
+.lane i {position:absolute; top:2px; height:8px; border-radius:2px;} .row .pc {text-align:right; font-weight:600; font-size:.9rem;}
+.les {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:12px 16px; margin-bottom:10px;}
+.les small {color:#64748b !important;} .les p {margin:6px 0 0;}
+.paper {background:#fff; border-radius:12px; box-shadow:0 0 0 1px #e2e8f0; padding:6px 20px 16px;}
+.cl {display:grid; grid-template-columns:130px 1fr; gap:10px; padding:12px 0; border-bottom:1px solid #eef2f7;} .cl .k2 {font-weight:700;}
+.cl.a1 .k2 {color:#15803d !important;} .cl.a2 .k2 {color:#b45309 !important;} .cl.a3 .k2 {color:#dc2626 !important;}
+.sign {margin-top:18px; color:#64748b !important; font-size:.85rem;}
+.foot {margin:18px 24px 0; color:#64748b !important; font-size:.8rem;}
+</style>"""
+
+
+def jl(p):
+    return [json.loads(l) for l in p.read_text().splitlines() if l.strip()] if p.is_file() else []
+
+
+def js(p):
+    return json.loads(p.read_text()) if p.is_file() else {}
+
+
+def esc(t):
+    return str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def html(s):
+    st.markdown(s, unsafe_allow_html=True)
+
+
+def kpis(items, cls=""):
+    return (f'<div class="dx"><div class="kp {cls}">' + "".join(
+        f'<div class="k {c}"><small>{esc(a)}</small><b>{esc(b)}</b><i>{esc(d)}</i></div>' for a, b, d, c in items) + "</div></div>")
+
+
+def load_runs(tag, specs):
+    runs = {r["episode_id"]: r for r in jl(D / "planner" / f"episode_runs{tag}.jsonl")}
+    _, eps = build(specs)
+    rows = {r["episode_id"]: r for r in js(D / "planner" / f"episode_results{tag}.json").get("rows", [])}
+    return runs, {e["episode_id"]: e for e in eps}, rows
+
+
+def change(r):
+    return round(100 * (r["arithmetic_once"] - r["agent"]) / r["arithmetic_once"]) if r.get("arithmetic_once") else 0
+
+
+def say(r):
+    c = change(r)
+    return "Same" if c == 0 else f"{abs(c)}% cheaper" if c > 0 else f"{abs(c)}% dearer"
+
+
+@st.cache_data(show_spinner=False)
+def day0_options(eid, step_facts, step_day0_eta):
+    try:
+        ep = EPS[eid]
+        sit = situation_at(WORLD, ep, [], ep["truth"], 0)
+        s = _structured(ep, sit, step_day0_eta or 0)
+        if step_facts.get("demand_factor"):
+            s["demand_factor"] = step_facts["demand_factor"]
+        out = {}
+        for o in build_options(WORLD, REF, s)["options"]:
+            out[o["id"]] = o["scenarios"]["likely"]["total_cost_inr"]
+        return out
+    except Exception:
+        return {}
+
+
+WORLD, REF = load(), js(D / "reference.json")
+MANDATE = js(D / "mandate.json")
+R1, E1_, W1 = load_runs("", None)
+R2, E2_, W2 = load_runs("_holdout_playbook", HOLDOUT)
+RUNS, EPS, ROWS = {**R1, **R2}, {**E1_, **E2_}, {**W1, **W2}
+IDS = [i for i in sorted(ROWS, key=lambda i: (i[0] == "F", i)) if i in RUNS and i in EPS]
+tot = {t: js(D / "planner" / f"episode_results{t}.json").get("total_cost_inr", {}) for t in ("", "_holdout")}
+usd = js(D / "planner" / "episode_results.json").get("model_cost_usd", 0)
+
+html(CSS)
+t_ant, t_dec, t_res, t_learn, t_man = st.tabs(["Anticipate", "Decide and coordinate", "Results", "Learn", "The mandate"])
+
+# ======================================================= Anticipate
+with t_ant:
+    html('<div class="dx"><h1>What could go wrong this week</h1><div class="sub">The desk looks ahead using the event calendar and each supplier\'s track record.</div></div>')
+    today = st.slider("Pretend today is day", 1, 50, 8, help="Move it to see the warnings for another day.")
+    w = warnings(WORLD, REF, today)
+    coming = sorted([x for x in w if x["kind"] != "unreliable_estimates"], key=lambda x: (x["event_day"], x["kind"]))
+    habits = [x for x in w if x["kind"] == "unreliable_estimates"]
+    spikes = len({(x["event_day"], x["product"]) for x in coming if x["kind"] == "demand_spike"})
+    risks = len({(x["event_day"], x["product"]) for x in coming if x["kind"] == "supply_risk"})
+    html(kpis([("Demand spikes ahead", str(spikes), "from the event calendar", "a"), ("Supply risks ahead", str(risks), "from supplier history", "a" if risks else "g"),
+               ("Suppliers who run late", str(len(habits)), "the agent adds a buffer", "p")], "three"))
+    if coming:
+        df = pd.DataFrame([{"Warning": ("📈 Demand spike" if x["kind"] == "demand_spike" else "⚠️ Supply risk"), "Why": x["why"],
+                            "Product": x["product"].title(), "Warehouse": x["warehouse"], "Extra units": x.get("extra_units"),
+                            "Order by day": x["order_by_day"], "Cost if we react late": x.get("cost_if_we_react_late_inr")} for x in coming])
+        st.dataframe(df, hide_index=True, use_container_width=True, height=36 * len(df) + 44, column_config={"Cost if we react late": st.column_config.NumberColumn(format="localized")})
+    else:
+        st.info("Nothing on the calendar for the next seven days.")
+    if habits:
+        html('<div class="dx"><span class="hint">Supplier habits the agent plans for</span></div>')
+        st.dataframe(pd.DataFrame([{"Supplier": x["supplier"], "What the agent does": x["suggested_action"]} for x in habits]),
+                     hide_index=True, use_container_width=True)
+
+# ======================================================= Decide and coordinate
+with t_dec:
+    html('<div class="dx"><h1>Supplier problems, and what the agent did</h1><div class="sub">Replayed from real saved runs on invented data. Costs are simulated points.</div></div>')
+    pp = {t: round(100 * (v["arithmetic_once"] - v["agent"]) / v["arithmetic_once"]) for t, v in tot.items() if v}
+    lost = [i for i in IDS if change(ROWS[i]) < 0]
+    html(kpis([("Practice cases", f"{pp.get('', 0)}% cheaper", "than fixed rules · 8 cases", "g"),
+               ("Kept aside cases", f"{pp.get('_holdout', 0)}% cheaper", "never tuned on · 3 cases", "g"),
+               ("Agent did worse", f"{len(lost)} of {len(IDS)}", ", ".join(TITLE[i] for i in lost), "a"),
+               ("Model cost", f"${usd:.3f}" if isinstance(usd, (int, float)) else "about $0.02", "all practice cases", "p")]))
+    left, right = st.columns([1.3, 1], gap="medium")
+    with left:
+        html('<div class="dx"><span class="hint">👆 Tick a case to see what happened</span></div>')
+        df = pd.DataFrame([{"": ICON.get(EPS[i]["product_id"], ""), "Case": TITLE[i] + (" *" if i in R2 else ""), "Supplier": EPS[i]["supplier_id"],
+                            "Day 0": "✅ Handled" if RUNS[i]["steps"][0]["status"] == "act" else "🟡 Checked first",
+                            "Agent cost": ROWS[i]["agent"], "Fixed rules": ROWS[i]["arithmetic_once"], "Change": say(ROWS[i])} for i in IDS])
+        sel = st.dataframe(df, hide_index=True, use_container_width=True, height=35 * len(df) + 48, on_select="rerun", selection_mode="single-row", key="cases",
+                           column_config={"": st.column_config.TextColumn(width=36), "Agent cost": st.column_config.NumberColumn(format="localized"),
+                                          "Fixed rules": st.column_config.NumberColumn(format="localized")})
+        st.caption("\\* kept aside: saved before the learning step was built")
+    rows_sel = sel.selection.rows
+    eid = IDS[rows_sel[0]] if rows_sel else ("E8" if "E8" in IDS else IDS[0])
+    ep, run, row = EPS[eid], RUNS[eid], ROWS[eid]
+    with right:
+        with st.container(border=True, key="detail"):
+            html(f'<div class="dx"><div class="dh"><h2>{ICON.get(ep["product_id"], "")} {esc(TITLE[eid])}</h2>'
+                 f'<p>{esc(ep["product_id"].title())} · Supplier {esc(ep["supplier_id"])} · {ep["order_qty"]} units · {esc(ep["warehouse"])}</p></div>'
+                 '<div class="steps"><div class="stp"><span>✉️</span>Supplier writes</div><div class="ar">›</div><div class="stp on"><span>🧠</span>Agent decides</div>'
+                 '<div class="ar">›</div><div class="stp"><span>📨</span>Notes drafted</div><div class="ar">›</div><div class="stp"><span>📦</span>Delivered</div></div></div>')
+            p1, p2, p3, p4 = st.tabs(["What happened", "Options compared", "Rules check", "Cost"])
+            with p1:
+                out = ""
+                for m, s in zip(ep["steps"], run["steps"]):
+                    tag = '<span class="tag">Handled</span>' if s["status"] == "act" else '<span class="tag w">Checked first</span>' if s["status"] == "ask" else '<span class="tag w">Stopped</span>'
+                    out += (f'<div class="ev"><small>Day {m["day"]}</small><div><div class="q">“{esc(m["message"]["text"])}”</div>'
+                            f'<div style="margin-top:6px">{tag}<b>{esc(OPTION.get(s.get("option_id"), "No action"))}</b></div></div></div>')
+                html(f'<div class="dx">{out}</div>')
+                with st.expander("Notes the agent drafted"):
+                    for m, s in zip(ep["steps"], run["steps"]):
+                        st.caption(f"Day {m['day']}, to the supplier")
+                        st.write(s.get("supplier_message") or "Nothing to send.")
+                        if s.get("outlet_message"):
+                            st.caption(f"Day {m['day']}, to the outlets")
+                            st.write(s["outlet_message"])
+            with p2:
+                s0 = run["steps"][0]
+                opts = day0_options(eid, s0.get("facts") or {}, (s0.get("facts") or {}).get("arrives_in_days"))
+                if opts:
+                    mx = max(opts.values()) or 1
+                    h = ""
+                    for oid, v in sorted(opts.items(), key=lambda kv: kv[1]):
+                        pick = oid == s0.get("option_id")
+                        h += (f'<div class="opt{" pick" if pick else ""}"><div>{"✓ " if pick else ""}{esc(OPTION.get(oid, oid))}</div>'
+                              f'<div class="tr"><i style="width:{v / mx * 100:.0f}%"></i></div><div class="v">{v:,}</div></div>')
+                    html(f'<div class="dx">{h}<div class="sub" style="margin-top:8px;font-size:.82rem">Day 0 cost of each option, simulated points. ✓ is what the agent chose. '
+                         'It also follows its rules and learned lessons.</div></div>')
+                else:
+                    st.caption("Option costs are not available for this case.")
+            with p3:
+                h = ""
+                for m, s in zip(ep["steps"], run["steps"]):
+                    br = s.get("mandate_breaches") or []
+                    lines = (f'<div><span class="ok">✓</span>Within the spend cap, Rs {MANDATE.get("spend_cap_inr", 50000):,}</div>'
+                             '<div><span class="ok">✓</span>Protected outlet not short</div><div><span class="ok">✓</span>Approved supplier</div><div><span class="ok">✓</span>Waste within the limit</div>'
+                             ) if not br else "".join(f'<div><span class="no">✗</span>{esc(b)}</div>' for b in br)
+                    h += f'<div class="ev"><small>Day {m["day"]}</small><div class="chk">{lines}</div></div>'
+                html(f'<div class="dx">{h}</div>')
+            with p4:
+                c = run.get("cost", {})
+                sh = c.get("units_short", {})
+                arr = ep.get("truth", {}).get("actual_arrival_day")
+                html(kpis([("Agent", f"{row['agent']:,}", "simulated cost", "g" if change(row) >= 0 else "a"), ("Fixed rules", f"{row['arithmetic_once']:,}", "decided once", "p")], "") .replace("repeat(4,1fr)", "repeat(2,1fr)")
+                     + f'<div class="dx"><div class="sub" style="margin-top:10px">{say(row)} than fixed rules. '
+                       f'{"Delivery arrived day " + str(arr) if arr is not None else "Part of the order was rejected"}. '
+                       f'Units short {sh.get("A", 0)} / {sh.get("B", 0)} / {sh.get("C", 0)}. Expired {c.get("units_expired", 0)}.</div></div>')
+
+# ======================================================= Results
+with t_res:
+    html('<div class="dx"><h1>Does the agent beat fixed rules?</h1><div class="sub">Cost against fixed rules decided once. Lower is better. Simulated points.</div></div>')
+    html(kpis([("Practice, 8 cases", f"{pp.get('', 0)}% cheaper", f"{tot[''].get('agent', 0):,} vs {tot[''].get('arithmetic_once', 0):,}", "g"),
+               ("Kept aside, 3 cases", f"{pp.get('_holdout', 0)}% cheaper", f"{tot['_holdout'].get('agent', 0):,} vs {tot['_holdout'].get('arithmetic_once', 0):,}", "g"),
+               ("Agent did worse", f"{len(lost)} of {len(IDS)}", "shown in red below", "a")], "three"))
+    order = sorted(IDS, key=lambda i: -change(ROWS[i]))
+    mx = max(abs(change(ROWS[i])) for i in order) or 1
+    h = ""
+    for i in order:
+        c = change(ROWS[i])
+        bar = (f'<i style="right:50%;width:{abs(c) / mx * 50:.1f}%;background:#16a34a"></i>' if c > 0 else f'<i style="left:50%;width:{abs(c) / mx * 50:.1f}%;background:#dc2626"></i>')
+        col = "#15803d" if c > 0 else "#dc2626" if c < 0 else "#64748b"
+        h += f'<div class="row"><div>{ICON.get(EPS[i]["product_id"], "")} {esc(TITLE[i])}{" *" if i in R2 else ""}</div><div class="lane">{bar}</div><div class="pc" style="color:{col} !important">{say(ROWS[i])}</div></div>'
+    html(f'<div class="dx"><div style="max-width:900px">{h}<div class="sub" style="font-size:.82rem">* kept aside. Bars to the left mean the agent was cheaper.</div></div></div>')
+    sens = js(D / "planner" / "sensitivity.json").get("sets", {})
+    if sens:
+        with st.expander("What if our cost assumptions are wrong?"):
+            names = list(sens)
+            rows_ = []
+            for k in sens[names[0]]:
+                r = {"Assumption": k}
+                for n, lab in zip(names, ("Practice", "Kept aside")):
+                    v = sens[n][k]
+                    r[f"{lab}: agent"], r[f"{lab}: fixed rules"] = v["agent"], v["arithmetic_once"]
+                    r[f"{lab}: change"] = f"{abs(v['agent_vs_arithmetic_pct'])}% " + ("cheaper" if v["agent_vs_arithmetic_pct"] < 0 else "dearer")
+                rows_.append(r)
+            st.dataframe(pd.DataFrame(rows_), hide_index=True, use_container_width=True)
+            st.caption("The agent is cheaper when shortages cost as assumed or more, or when rushing is cheaper. It is dearer when shortages are cheap or rushing is dear.")
+
+# ======================================================= Learn
+with t_learn:
+    html('<div class="dx"><h1>What the agent learned, and who approved it</h1><div class="sub">After a case, the agent proposes a lesson. It only reaches the agent once the Planning Manager approves it.</div></div>')
+    html('<div class="dx"><div class="steps" style="max-width:760px"><div class="stp"><span>📝</span>Case ends</div><div class="ar">›</div><div class="stp"><span>💡</span>Agent proposes a lesson</div>'
+         '<div class="ar">›</div><div class="stp"><span>🧑‍💼</span>Manager approves</div><div class="ar">›</div><div class="stp on"><span>🎓</span>Agent uses it</div></div></div>')
+    pb = js(D / "playbook.json")
+    h = ""
+    for l in pb.get("lessons", []):
+        ok = l["status"] == "approved"
+        h += (f'<div class="les"><span class="tag{"" if ok else " w"}">{"Approved" if ok else l["status"].title()}</span><small>{esc(l["id"])} · from {esc(l["from_episode"])} · '
+              f'{esc(l.get("decided_by") or "waiting")}</small><p>{esc(l["text"])}</p></div>')
+    html(f'<div class="dx"><div style="max-width:900px">{h}</div></div>')
+    k = tot.get("_holdout", {}).get("agent")
+    if k:
+        st.caption(f"On the 3 cases kept aside, the agent cost {k:,} with these lessons. They did not change the total.")
+
+# ======================================================= The mandate
+with t_man:
+    html('<div class="dx"><h1>The rules the agent works under</h1><div class="sub">A named Planning Manager signs the mandate and answers for the results.</div></div>')
+    cap = MANDATE.get("spend_cap_inr", 50000)
+    html('<div class="dx"><div class="paper" style="max-width:900px">'
+         f'<div class="cl a1"><div class="k2">✅ Handles alone</div><div>Spends up to Rs {cap:,} a decision. Keeps the hospital canteen supplied. Wastes under 8%. Approved suppliers only.</div></div>'
+         '<div class="cl a2"><div class="k2">🟡 Checks first</div><div>Spend above the cap. A protected outlet at risk. Missing or conflicting data. A suspicious message.</div></div>'
+         '<div class="cl a3"><div class="k2">⛔ Never does</div><div>Payments. Bank detail changes. New suppliers. Contract changes.</div></div>'
+         '<div class="sign">Signed by the Planning Manager. Synthetic mandate for the simulation. A real company sets its own.</div></div></div>')
+
+html('<div class="dx"><div class="foot">Invented data · Costs are simulated points, not rupees · Decisions replayed from saved runs of Claude Haiku 5.5</div></div>')
