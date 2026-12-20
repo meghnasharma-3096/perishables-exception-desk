@@ -96,8 +96,7 @@ def _lower(r):
 
 
 html('<div class="ph"><div><div class="ph-t">Planning desk</div>'
-     '<div class="ph-s">What the agent did when suppliers ran into trouble. Every case is replayed from a saved run of the agent on made-up data. '
-     'Costs are simulated points, not rupees.</div>'
+     '<div class="ph-s">Replay of real agent runs on made-up data. Costs are simulated points.</div>'
      '</div>'
      '<span class="ph-b">Synthetic data</span></div>')
 tab_d, tab_a, tab_r, tab_l, tab_m = st.tabs(["Cases", "Anticipate", "Results", "Learn", "The mandate"])
@@ -207,10 +206,14 @@ with tab_d:
             why = f'<div class="pd-from">Why it asked: {ui.esc("; ".join(step["mandate_breaches"]))}</div>' if step.get("mandate_breaches") else ""
             sup = ui.esc(step.get("supplier_message") or "Nothing to send.")
             out = ui.esc(step.get("outlet_message") or "No outlet is affected, so nothing to send.")
-            html(card(f'<div class="pd-label">The agent decides</div>{ui.pill(label, kind)}<div class="pd-choice">{ui.esc(choice)}</div>'
-                      f'<div class="pd-reason" style="font-size:.93rem">{ui.esc(step["reason"])}</div>{why}'
-                      f'<div class="pd-draft"><div><div class="k">Drafted for the supplier</div>{sup}</div>'
-                      f'<div><div class="k">Drafted for outlets</div>{out}</div></div>'))
+            html(card(f'<div class="pd-label">The agent decides</div>{ui.pill(label, kind)}<div class="pd-choice">{ui.esc(choice)}</div>{why}'))
+            with st.expander("Why, and the messages it drafted"):
+                st.markdown(step["reason"])
+                st.caption("To the supplier")
+                st.markdown(step.get("supplier_message") or "Nothing to send.")
+                if step.get("outlet_message"):
+                    st.caption("To the outlets")
+                    st.markdown(step["outlet_message"])
 
 # ---------------- Results
 with tab_r:
